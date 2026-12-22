@@ -54,7 +54,8 @@ export async function getCase(actor: Actor, id: string) {
 
 /** The number of pending cases that this actor can decide. */
 export async function countWaitingCases(actor: Actor): Promise<number> {
-  if (!can(actor, permissions.read) || !can(actor, permissions.approve)) return 0;
+  requirePermission(actor, permissions.read);
+  if (!can(actor, permissions.approve)) return 0;
   const [row] = await getDb()
     .select({ n: sql<number>`count(*)::int` })
     .from(kycCases)
