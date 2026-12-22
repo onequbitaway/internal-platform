@@ -47,7 +47,7 @@ async function copy(from: string, to: string) {
 }
 await copy(templateDir, targetDir);
 
-// Add one line to the registry, after the "= [" line.
+// Add one line to the end of the registry list.
 const registryFile = path.join(
   root,
   "src",
@@ -61,8 +61,15 @@ registry = registry.replace(
   /^(import type .*\n)/m,
   `$1import { ${exportName} } from "${importFrom}";\n`,
 );
-registry = registry.replace(/(= \[\n)/, `$1  ${exportName},\n`);
+if (!/= \[\n/.test(registry)) {
+  throw new Error(`${registryFile} must have its list on separate lines, one entry per line`);
+}
+registry = registry.replace(/(= \[\n(?:.*\n)*?)(\];)/, `$1  ${exportName},\n$2`);
 await Bun.write(registryFile, registry);
+Bun.spawnSync(["bunx", "biome", "check", "--write", targetDir, registryFile], {
+  stdout: "ignore",
+  stderr: "inherit",
+});
 
 console.log(`Created ${path.relative(root, targetDir)} and registered ${exportName}.`);
 console.log(
