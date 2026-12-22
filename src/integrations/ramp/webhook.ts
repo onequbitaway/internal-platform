@@ -28,7 +28,9 @@ export function parseExternalApprovalRequest(payload: unknown): ExternalApproval
 export function rampWebhookSecret(): string {
   const secret = process.env.RAMP_WEBHOOK_SECRET;
   if (secret) return secret;
-  if (integrationMode() === "live") throw new Error("RAMP_WEBHOOK_SECRET is not set");
+  if (integrationMode() === "live" || process.env.NODE_ENV === "production") {
+    throw new Error("RAMP_WEBHOOK_SECRET is not set");
+  }
   return "local-dev-only";
 }
 

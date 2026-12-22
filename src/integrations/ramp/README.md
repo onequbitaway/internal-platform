@@ -13,11 +13,11 @@ Set `INTEGRATIONS_MODE` to select the client.
 
 ## Environment
 
-| Variable              | Use                                                    |
-| --------------------- | ------------------------------------------------------ |
-| `RAMP_WEBHOOK_SECRET` | HMAC key for webhooks. Live mode must have it.         |
-| `RAMP_API_TOKEN`      | Bearer token for the Ramp API. Only live mode uses it. |
-| `RAMP_API_URL`        | Base URL of the Ramp API. Optional.                    |
+| Variable              | Use                                                           |
+| --------------------- | ------------------------------------------------------------- |
+| `RAMP_WEBHOOK_SECRET` | HMAC key for webhooks. Production and live mode must have it. |
+| `RAMP_API_TOKEN`      | Bearer token for the Ramp API. Only live mode uses it.        |
+| `RAMP_API_URL`        | Base URL of the Ramp API. Optional.                           |
 
 ## Webhook
 
