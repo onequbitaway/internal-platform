@@ -69,7 +69,7 @@ export async function KycCasePage({ actor, params }: PageContext) {
                 status={c.status === "info_requested" ? "pending" : c.status}
               />
               {c.status === "info_requested" && (
-                <p className="rounded-lg bg-info/10 p-3 text-sm text-info">
+                <p className="rounded-lg bg-muted p-3 text-sm">
                   Waiting for the submitter to answer the request for information.
                 </p>
               )}
@@ -163,7 +163,7 @@ export async function KycCasePage({ actor, params }: PageContext) {
                     <p
                       className={
                         n.kind === "info_request"
-                          ? "mt-1 rounded-lg bg-info/10 p-2.5 whitespace-pre-wrap"
+                          ? "mt-1 rounded-lg border bg-background p-2.5 whitespace-pre-wrap"
                           : "mt-1 rounded-lg bg-muted/60 p-2.5 whitespace-pre-wrap"
                       }
                     >

@@ -41,11 +41,7 @@ export function CaseStatusBadge({ status }: { status: CaseStatus }) {
 }
 
 export function RiskBadge({ risk }: { risk: RiskLevel }) {
-  return (
-    <StatusBadge tone={RISK[risk]} dot={false}>
-      {capitalize(risk)} risk
-    </StatusBadge>
-  );
+  return <StatusBadge tone={RISK[risk]}>{capitalize(risk)} risk</StatusBadge>;
 }
 
 export function CheckBadge({
