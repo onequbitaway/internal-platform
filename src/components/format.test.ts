@@ -21,6 +21,7 @@ describe("format", () => {
     expect(humanizeKey("amount_cents")).toBe("Amount");
     expect(formatDetailValue("amount_cents", 1850000)).toBe("$18,500.00");
     expect(formatDetailValue("amountCents", 1050, "EUR")).toBe("€10.50");
+    expect(formatDetailValue("amountCents", 1050, "JPY")).toBe("¥10.50");
     expect(formatDetailValue("amountCents", 1050, "x")).toBe("10.50 x");
     expect(humanizeKey("requiredApprovals")).toBe("Required approvals");
     expect(formatDetailValue("amountCents", 600000)).toBe("$6,000.00");
