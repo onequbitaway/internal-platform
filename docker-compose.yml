@@ -36,14 +36,37 @@ services:
 
   # The app in a container. Start it with: docker compose --profile app up --build
   # It uses the host network so that the browser and the app see the same OIDC issuer URL.
-  app:
+  # The migrate service applies the migrations. The app starts only after it completes.
+  migrate:
     profiles: ["app"]
     build: .
+    image: internal-platform:local
+    command: ["bun", "migrate.js"]
     network_mode: host
     env_file: [.env.example]
     depends_on:
       db: { condition: service_healthy }
+
+  app:
+    profiles: ["app"]
+    image: internal-platform:local
+    pull_policy: never
+    network_mode: host
+    env_file: [.env.example]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
       oidc: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://localhost:3000/sign-in'); process.exit(r.ok ? 0 : 1)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
 volumes:
   db-data:
