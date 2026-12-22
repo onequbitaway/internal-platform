@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   type ExternalApprovalRequest,
   parseExternalApprovalRequest,
@@ -6,9 +6,9 @@ import {
   sendApprovalDecisionStep,
 } from "@/integrations/ramp";
 import { approvals } from "@/platform/approvals";
-import { withAudit } from "@/platform/audit";
+import { type RecordAudit, withAudit } from "@/platform/audit";
 import type { Actor } from "@/platform/auth/actor";
-import { type DbOrTx, getDb } from "@/platform/db/client";
+import { type DbOrTx, getDb, type Tx } from "@/platform/db/client";
 import { user } from "@/platform/db/schema/auth";
 import { NotFoundError, RuleViolationError } from "@/platform/errors";
 import type { WebhookEvent } from "@/platform/integrations/types";
@@ -110,6 +110,10 @@ export async function decideCardRequest(actor: Actor, input: DecideCardInput) {
       .from(cardDecisions)
       .where(eq(cardDecisions.requestId, request.id));
 
+    // The engine compares emails. This check also stops a second vote after an email change.
+    if (decisions.some((d) => d.approverId === actor.id)) {
+      throw new RuleViolationError("You already decided this request");
+    }
     const engine = toEngineInput(request, decisions, actor, email);
     const result = approvals.decide(
       cardPolicy,
@@ -156,25 +160,26 @@ export async function decideCardRequest(actor: Actor, input: DecideCardInput) {
         requiredApprovals: request.requiredApprovals,
       },
     });
-    return { row, decidedBy: email, comment: result.decision.comment };
+    if (row.status === "approved" || row.status === "rejected") {
+      return sendDecisionToRamp(tx, audit, row, email, result.decision.comment);
+    }
+    return row;
   });
-
-  if (updated.row.status === "approved" || updated.row.status === "rejected") {
-    await sendDecisionToRamp(actor, updated.row, updated.decidedBy, updated.comment);
-  }
-  return updated.row;
+  return updated;
 }
 
 /**
- * Send the final decision to Ramp, then record the time and an audit row.
+ * Send the final decision to Ramp in the decision transaction, then record the time and an audit row.
+ * If the send fails, the decision rolls back and the approver can try again.
  * The idempotency key is the same for each try, so Ramp does not get two decisions.
  */
 async function sendDecisionToRamp(
-  actor: Actor,
+  tx: Tx,
+  audit: RecordAudit,
   request: CardRequest,
   decidedBy: string,
   comment?: string,
-) {
+): Promise<CardRequest> {
   const decision = request.status === "approved" ? "approve" : "reject";
   const idempotencyKey = decisionKey(request.id);
   await runStep(
@@ -182,16 +187,17 @@ async function sendDecisionToRamp(
     { requestId: request.rampRequestId, decision, decidedBy, comment },
     { integration: rampIntegration.id, idempotencyKey },
   );
-  await withAudit(actor, async (tx, audit) => {
-    await tx
-      .update(cardRequests)
-      .set({ decisionSentAt: new Date() })
-      .where(and(eq(cardRequests.id, request.id), isNull(cardRequests.decisionSentAt)));
-    await audit({
-      action: "ramp-approvals.request.decision_sent",
-      entityType: ENTITY_TYPE,
-      entityId: request.id,
-      data: { rampRequestId: request.rampRequestId, decision, decidedBy, idempotencyKey },
-    });
+  const [row] = await tx
+    .update(cardRequests)
+    .set({ decisionSentAt: new Date() })
+    .where(eq(cardRequests.id, request.id))
+    .returning();
+  if (!row) throw new Error("Update returned no row");
+  await audit({
+    action: "ramp-approvals.request.decision_sent",
+    entityType: ENTITY_TYPE,
+    entityId: request.id,
+    data: { rampRequestId: request.rampRequestId, decision, decidedBy, idempotencyKey },
   });
+  return row;
 }
