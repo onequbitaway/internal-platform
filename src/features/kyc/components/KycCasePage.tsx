@@ -25,12 +25,14 @@ export async function KycCasePage({ actor, params }: PageContext) {
   const canApprove = can(actor, permissions.approve) || can(actor, permissions.reject);
   const canRequestInfo = can(actor, permissions.requestInfo);
   const showDecision = c.status === "pending" && (canApprove || canRequestInfo);
-  const blocked =
-    c.requestedBy === actor.id
-      ? "You submitted this case. A different analyst must decide (maker-checker)."
-      : decisions.some((d) => d.approverId === actor.id)
-        ? "You recorded a decision on this case. A second approver must decide."
-        : null;
+  const isSubmitter = c.requestedBy === actor.id;
+  const alreadyDecided = decisions.some((d) => d.approverId === actor.id);
+  const canDecide = canApprove && !alreadyDecided;
+  const decisionNote = isSubmitter
+    ? "You submitted this case. A different analyst must decide (maker-checker)."
+    : alreadyDecided
+      ? "You recorded a decision on this case. A second approver must approve or reject it."
+      : null;
   const canResubmit =
     c.status === "info_requested" && c.requestedBy === actor.id && can(actor, permissions.create);
 
@@ -113,11 +115,10 @@ export async function KycCasePage({ actor, params }: PageContext) {
           <CardHeader>
             <CardTitle>Decision</CardTitle>
           </CardHeader>
-          <CardContent>
-            {blocked ? (
-              <p className="text-sm text-muted-foreground">{blocked}</p>
-            ) : (
-              <DecisionForm caseId={c.id} canApprove={canApprove} canRequestInfo={canRequestInfo} />
+          <CardContent className="flex flex-col gap-2">
+            {decisionNote && <p className="text-sm text-muted-foreground">{decisionNote}</p>}
+            {!isSubmitter && (canDecide || canRequestInfo) && (
+              <DecisionForm caseId={c.id} canApprove={canDecide} canRequestInfo={canRequestInfo} />
             )}
           </CardContent>
         </Card>
