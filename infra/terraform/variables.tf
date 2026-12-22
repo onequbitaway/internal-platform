@@ -27,7 +27,7 @@ variable "public_subnet_ids" {
 }
 
 variable "private_subnet_ids" {
-  description = "Private subnets for ECS tasks and RDS (two or more AZs). They need a NAT gateway or VPC endpoints for ECR, Secrets Manager and CloudWatch Logs."
+  description = "Private subnets for ECS tasks and RDS (two or more AZs). They need a NAT gateway, because the app calls Microsoft Entra ID on the internet."
   type        = list(string)
 }
 
@@ -49,6 +49,12 @@ variable "oidc_discovery_url" {
 variable "oidc_client_id" {
   description = "Entra ID application (client) ID."
   type        = string
+}
+
+variable "db_admin_security_group_ids" {
+  description = "Security groups of admin hosts in the VPC (for example an SSM bastion) that can connect to RDS."
+  type        = list(string)
+  default     = []
 }
 
 variable "image_tag" {
