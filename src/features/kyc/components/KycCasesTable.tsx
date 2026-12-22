@@ -37,6 +37,7 @@ const columns: ColumnDef<CaseRow, unknown>[] = [
     id: "customerName",
     accessorFn: (r) => `${r.customerName} ${r.customerType} ${r.countryName} ${r.country}`,
     header: "Customer",
+    sortingFn: (a, b) => a.original.customerName.localeCompare(b.original.customerName),
     cell: ({ row }) => (
       <span className="flex flex-col">
         {row.original.customerName}
