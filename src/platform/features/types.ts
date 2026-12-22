@@ -4,8 +4,12 @@ import type { WebhookSubscription } from "@/platform/integrations/webhooks";
 import type { McpTool } from "@/platform/mcp/types";
 import type { Permission } from "@/platform/rbac";
 
+/** The shell shows an icon for each name. */
+export type NavIconName = "app" | "receipt" | "credit-card" | "shield-check" | "flag" | "scroll";
+
 export interface NavEntry {
   label: string;
+  icon?: NavIconName;
   /** Path under /apps/<feature id>, for example "/apps/refunds". */
   href: string;
   permission: Permission;
@@ -40,6 +44,8 @@ export interface FeatureManifest {
   actions: Record<string, (...args: never[]) => Promise<unknown>>;
   mcpTools: readonly McpTool[];
   webhooks: readonly WebhookSubscription[];
+  /** The number of items that wait for a decision from this actor. The home page shows it. */
+  waitingCount?(actor: Actor): Promise<number>;
 }
 
 export function defineFeature(manifest: FeatureManifest): FeatureManifest {
