@@ -1,7 +1,9 @@
 "use client";
 
 import { ApprovalBadge } from "@/components/ApprovalBadge";
+import { ApprovalProgress } from "@/components/ApprovalProgress";
 import { type ColumnDef, DataTable } from "@/components/DataTable";
+import { formatAge } from "@/components/format";
 import type { ApprovalStatus } from "@/platform/approvals/types";
 import { AGE_BANDS, AMOUNT_BANDS, formatCents, inBand } from "../policy";
 
@@ -12,7 +14,8 @@ export interface RefundRow {
   amountCents: number;
   currency: string;
   status: ApprovalStatus;
-  approvals: string;
+  approvalCount: number;
+  requiredApprovals: number;
   requestedByName: string;
   ageDays: number;
 }
@@ -24,7 +27,12 @@ const columns: ColumnDef<RefundRow, unknown>[] = [
     id: "amount",
     accessorKey: "amountCents",
     header: "Amount",
-    cell: ({ row }) => formatCents(row.original.amountCents, row.original.currency),
+    meta: { align: "right" },
+    cell: ({ row }) => (
+      <span className="font-medium">
+        {formatCents(row.original.amountCents, row.original.currency)}
+      </span>
+    ),
     filterFn: (row, _id, value: string) => inBand(AMOUNT_BANDS, value, row.original.amountCents),
   },
   {
@@ -33,13 +41,30 @@ const columns: ColumnDef<RefundRow, unknown>[] = [
     cell: ({ row }) => <ApprovalBadge status={row.original.status} />,
     filterFn: "equalsString",
   },
-  { accessorKey: "approvals", header: "Approvals", enableGlobalFilter: false },
+  {
+    id: "approvals",
+    accessorFn: (r) => r.approvalCount / Math.max(r.requiredApprovals, 1),
+    header: "Approvals",
+    enableGlobalFilter: false,
+    cell: ({ row }) => (
+      <ApprovalProgress
+        size="sm"
+        approved={row.original.approvalCount}
+        required={row.original.requiredApprovals}
+        status={row.original.status}
+      />
+    ),
+  },
   { accessorKey: "requestedByName", header: "Requested by" },
   {
     id: "age",
     accessorKey: "ageDays",
-    header: "Age (days)",
+    header: "Requested",
+    meta: { align: "right" },
     enableGlobalFilter: false,
+    cell: ({ row }) => (
+      <span className="text-muted-foreground">{formatAge(row.original.ageDays)}</span>
+    ),
     filterFn: (row, _id, value: string) => inBand(AGE_BANDS, value, row.original.ageDays),
   },
 ];
@@ -48,7 +73,12 @@ const filters = [
   {
     columnId: "status",
     label: "Status",
-    options: ["pending", "approved", "rejected", "cancelled"].map((s) => ({ label: s, value: s })),
+    options: [
+      { label: "Pending", value: "pending" },
+      { label: "Approved", value: "approved" },
+      { label: "Rejected", value: "rejected" },
+      { label: "Cancelled", value: "cancelled" },
+    ],
   },
   { columnId: "amount", label: "Amount", options: AMOUNT_BANDS },
   { columnId: "age", label: "Age", options: AGE_BANDS },
