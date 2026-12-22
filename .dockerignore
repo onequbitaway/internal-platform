@@ -5,7 +5,7 @@
 .terraform
 node_modules
 dist
-infra
+infra/terraform
 .agents
 *.md
 .env

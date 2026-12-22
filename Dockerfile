@@ -16,7 +16,7 @@ COPY . .
 # The prerender step reads the env schema. The local defaults satisfy it. They are not in the runtime image.
 RUN set -a && . ./.env.example && set +a \
   && bun --bun next build \
-  && bun build tooling/db/migrate.ts --target=bun --outfile=dist/migrate.js
+  && bun build infra/docker/migrate.ts --target=bun --outfile=dist/migrate.js
 
 FROM oven/bun:${BUN_VERSION}-slim AS runtime
 WORKDIR /app
