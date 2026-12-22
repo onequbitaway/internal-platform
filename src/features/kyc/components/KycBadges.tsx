@@ -1,3 +1,4 @@
+import { Check, Clock, type LucideIcon, TriangleAlert, X } from "lucide-react";
 import { StatusBadge, type Tone } from "@/components/StatusBadge";
 import type { CaseStatus, CheckResult, RiskLevel } from "../policy";
 
@@ -19,6 +20,13 @@ const CHECK: Record<CheckResult, Tone> = {
   pass: "success",
   review: "warning",
   fail: "danger",
+};
+
+const CHECK_ICON: Record<CheckResult, LucideIcon> = {
+  pending: Clock,
+  pass: Check,
+  review: TriangleAlert,
+  fail: X,
 };
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -49,13 +57,24 @@ export function CheckBadge({
   label?: string;
   className?: string;
 }) {
+  if (!label) {
+    return (
+      <StatusBadge tone={CHECK[result]} className={className}>
+        {capitalize(result)}
+      </StatusBadge>
+    );
+  }
+  const Icon = CHECK_ICON[result];
   return (
     <StatusBadge
       tone={CHECK[result]}
+      dot={false}
       className={className}
-      title={label ? `${label}: ${result}` : undefined}
+      title={`${label}: ${result}`}
     >
-      {label ?? capitalize(result)}
+      <Icon className="size-3" aria-hidden />
+      {label}
+      <span className="sr-only">: {result}</span>
     </StatusBadge>
   );
 }
