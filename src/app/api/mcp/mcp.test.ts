@@ -40,8 +40,8 @@ const find = async (email: string) => users[email];
 
 const handler = createPlatformMcpHandler([echo, adminOnly], createDevTokenVerifier(find, true));
 
-async function rpc(method: string, params: unknown, token?: string) {
-  const res = await handler(
+async function rpc(method: string, params: unknown, token?: string, h = handler) {
+  const res = await h(
     new Request("http://localhost:3000/api/mcp", {
       method: "POST",
       headers: {
@@ -76,6 +76,12 @@ describe("/api/mcp", () => {
     expect(res.status).toBe(200);
     const names = res.body.result.tools.map((t: { name: string }) => t.name);
     expect(names).toEqual(["stub.echo", "stub.admin_only"]);
+  });
+
+  test("lists no tools when the registry is empty", async () => {
+    const empty = createPlatformMcpHandler([], createDevTokenVerifier(find, true));
+    const res = await rpc("tools/list", {}, TOKEN, empty);
+    expect(res.body.result.tools).toEqual([]);
   });
 
   test("calls a tool as an agent actor", async () => {

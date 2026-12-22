@@ -42,7 +42,11 @@ export function createPlatformMcpHandler(tools: readonly McpTool[], verifyToken:
         );
       }
     },
-    { serverInfo: { name: "internal-platform", version: "0.1.0" } },
+    {
+      serverInfo: { name: "internal-platform", version: "0.1.0" },
+      // Declare the tools capability, so that tools/list works when the registry has no tools.
+      capabilities: { tools: {} },
+    },
   );
   return withMcpAuth(handler, verifyToken, { required: true });
 }
