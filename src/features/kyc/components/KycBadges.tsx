@@ -1,41 +1,61 @@
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge, type Tone } from "@/components/StatusBadge";
 import type { CaseStatus, CheckResult, RiskLevel } from "../policy";
 
-type Variant = "default" | "secondary" | "destructive" | "outline";
-
-const STATUS: Record<CaseStatus, { label: string; variant: Variant }> = {
-  pending: { label: "pending", variant: "secondary" },
-  info_requested: { label: "info requested", variant: "outline" },
-  approved: { label: "approved", variant: "default" },
-  rejected: { label: "rejected", variant: "destructive" },
+const STATUS: Record<CaseStatus, { label: string; tone: Tone }> = {
+  pending: { label: "Pending", tone: "warning" },
+  info_requested: { label: "Info requested", tone: "info" },
+  approved: { label: "Approved", tone: "success" },
+  rejected: { label: "Rejected", tone: "danger" },
 };
 
-const RISK: Record<RiskLevel, Variant> = {
-  low: "outline",
-  medium: "secondary",
-  high: "destructive",
+const RISK: Record<RiskLevel, Tone> = {
+  low: "neutral",
+  medium: "warning",
+  high: "danger",
 };
 
-const CHECK: Record<CheckResult, Variant> = {
-  pending: "outline",
-  pass: "default",
-  review: "secondary",
-  fail: "destructive",
+const CHECK: Record<CheckResult, Tone> = {
+  pending: "neutral",
+  pass: "success",
+  review: "warning",
+  fail: "danger",
 };
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function CaseStatusBadge({ status }: { status: CaseStatus }) {
   const s = STATUS[status];
   return (
-    <Badge variant={s.variant} data-status={status}>
+    <StatusBadge tone={s.tone} data-status={status}>
       {s.label}
-    </Badge>
+    </StatusBadge>
   );
 }
 
 export function RiskBadge({ risk }: { risk: RiskLevel }) {
-  return <Badge variant={RISK[risk]}>{risk}</Badge>;
+  return (
+    <StatusBadge tone={RISK[risk]} dot={false}>
+      {capitalize(risk)} risk
+    </StatusBadge>
+  );
 }
 
-export function CheckBadge({ result }: { result: CheckResult }) {
-  return <Badge variant={CHECK[result]}>{result}</Badge>;
+export function CheckBadge({
+  result,
+  label,
+  className,
+}: {
+  result: CheckResult;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <StatusBadge
+      tone={CHECK[result]}
+      className={className}
+      title={label ? `${label}: ${result}` : undefined}
+    >
+      {label ?? capitalize(result)}
+    </StatusBadge>
+  );
 }

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { listAuditEntries } from "@/platform/audit";
 import type { Actor } from "@/platform/auth/actor";
 import { getDb } from "@/platform/db/client";
-import { requirePermission } from "@/platform/rbac";
+import { can, requirePermission } from "@/platform/rbac";
 import { permissions } from "./permissions";
 import type { RiskLevel } from "./policy";
 import { kycCases, kycDecisions, kycNotes } from "./schema";
@@ -50,4 +50,20 @@ export async function getCase(actor: Actor, id: string) {
     listAuditEntries({ entityType: ENTITY_TYPE, entityId: id }, db),
   ]);
   return { kycCase, decisions, notes, audit };
+}
+
+/** The number of pending cases that this actor can decide. */
+export async function countWaitingCases(actor: Actor): Promise<number> {
+  if (!can(actor, permissions.read) || !can(actor, permissions.approve)) return 0;
+  const [row] = await getDb()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(kycCases)
+    .where(
+      and(
+        eq(kycCases.status, "pending"),
+        sql`"kyc_cases"."requested_by" <> ${actor.id}`,
+        sql`not exists (select 1 from "kyc_decisions" d where d."case_id" = "kyc_cases"."id" and d."approver_id" = ${actor.id})`,
+      ),
+    );
+  return row?.n ?? 0;
 }

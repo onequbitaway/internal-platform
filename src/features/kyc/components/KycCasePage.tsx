@@ -1,7 +1,12 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ApprovalProgress } from "@/components/ApprovalProgress";
 import { AuditTrail } from "@/components/AuditTrail";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar } from "@/components/Avatar";
+import { Decisions } from "@/components/Decisions";
+import { DetailLayout, DetailList, Section } from "@/components/DetailLayout";
+import { formatDateTime } from "@/components/format";
+import { PageHeader } from "@/components/PageHeader";
+import { StatusBadge } from "@/components/StatusBadge";
 import type { PageContext } from "@/platform/features/types";
 import { can } from "@/platform/rbac";
 import { permissions } from "../permissions";
@@ -12,8 +17,11 @@ import { CaseStatusBadge, CheckBadge, RiskBadge } from "./KycBadges";
 import { NoteForm } from "./NoteForm";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NOTE_LABEL = { note: "note", info_request: "requested information", response: "answered" };
-const time = (d: Date) => d.toISOString().slice(0, 16).replace("T", " ");
+const NOTE_LABEL = {
+  note: "added a note",
+  info_request: "requested information",
+  response: "answered",
+};
 
 export async function KycCasePage({ actor, params }: PageContext) {
   const id = params.id ?? "";
@@ -37,136 +45,141 @@ export async function KycCasePage({ actor, params }: PageContext) {
     c.status === "info_requested" && c.requestedBy === actor.id && can(actor, permissions.create);
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/apps/kyc" className="text-sm underline">
-        Back to the queue
-      </Link>
-      <div className="flex items-center gap-3">
-        <h2 className="text-xl font-semibold">{c.customerName}</h2>
-        <CaseStatusBadge status={c.status} />
-        <RiskBadge risk={c.riskLevel} />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Case</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
-              <dt className="text-muted-foreground">Customer type</dt>
-              <dd>{c.customerType}</dd>
-              <dt className="text-muted-foreground">Country</dt>
-              <dd>
-                {COUNTRIES[c.country] ?? c.country} ({c.country})
-              </dd>
-              <dt className="text-muted-foreground">Risk level</dt>
-              <dd>{c.riskLevel}</dd>
-              <dt className="text-muted-foreground">Submitted by</dt>
-              <dd>
-                {c.requestedByName} ({c.requestedByType}), {time(c.createdAt)}
-              </dd>
-              <dt className="text-muted-foreground">Approvals</dt>
-              <dd data-testid="approval-count">
-                {approvalCount} of {c.requiredApprovals}
-              </dd>
-            </dl>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Checks</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid grid-cols-[max-content_1fr] items-center gap-x-6 gap-y-2 text-sm">
-              {CHECKS.map((check) => (
-                <div key={check.key} className="contents">
-                  <dt className="text-muted-foreground">{check.label}</dt>
-                  <dd>
-                    <CheckBadge result={c[check.key]} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </CardContent>
-        </Card>
-      </div>
-
-      {decisions.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Decisions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-1 text-sm">
-              {decisions.map((d) => (
-                <li key={d.id}>
-                  <span className="font-medium">{d.approverName}</span> {d.decision}d
-                  {d.comment ? `: ${d.comment}` : ""}{" "}
-                  <span className="text-muted-foreground">{time(d.at)}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-
-      {showDecision && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Decision</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {decisionNote && <p className="text-sm text-muted-foreground">{decisionNote}</p>}
-            {!isSubmitter && (canDecide || canRequestInfo) && (
-              <DecisionForm caseId={c.id} canApprove={canDecide} canRequestInfo={canRequestInfo} />
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {canResubmit && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Answer the request for information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <NoteForm caseId={c.id} intent="resubmit" />
-          </CardContent>
-        </Card>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Notes</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+    <DetailLayout
+      header={
+        <PageHeader
+          back={{ href: "/apps/kyc", label: "KYC review" }}
+          title={c.customerName}
+          description={`${c.customerType === "business" ? "Business" : "Individual"} in ${COUNTRIES[c.country] ?? c.country}`}
+          badges={
+            <>
+              <CaseStatusBadge status={c.status} />
+              <RiskBadge risk={c.riskLevel} />
+            </>
+          }
+        />
+      }
+      aside={
+        <>
+          <Section title="Approval">
+            <div className="flex flex-col gap-5">
+              <ApprovalProgress
+                approved={approvalCount}
+                required={c.requiredApprovals}
+                status={c.status === "info_requested" ? "pending" : c.status}
+              />
+              {c.status === "info_requested" && (
+                <p className="rounded-lg bg-info/10 p-3 text-sm text-info">
+                  Waiting for the submitter to answer the request for information.
+                </p>
+              )}
+              {decisions.length > 0 && (
+                <Decisions
+                  items={decisions.map((d) => ({
+                    id: d.id,
+                    name: d.approverName,
+                    decision: d.decision,
+                    comment: d.comment,
+                    at: d.at,
+                  }))}
+                />
+              )}
+              {showDecision && decisionNote && (
+                <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                  {decisionNote}
+                </p>
+              )}
+              {showDecision && !isSubmitter && (canDecide || canRequestInfo) && (
+                <DecisionForm
+                  caseId={c.id}
+                  canApprove={canDecide}
+                  canRequestInfo={canRequestInfo}
+                />
+              )}
+            </div>
+          </Section>
+          {canResubmit && (
+            <Section title="Answer the request for information">
+              <NoteForm caseId={c.id} intent="resubmit" />
+            </Section>
+          )}
+        </>
+      }
+    >
+      <Section title="Case">
+        <DetailList
+          items={[
+            {
+              label: "Customer type",
+              value: <span className="capitalize">{c.customerType}</span>,
+            },
+            { label: "Country", value: `${COUNTRIES[c.country] ?? c.country} (${c.country})` },
+            { label: "Risk level", value: <RiskBadge risk={c.riskLevel} /> },
+            {
+              label: "Submitted by",
+              value: (
+                <span className="flex flex-wrap items-center gap-2">
+                  {c.requestedByName}
+                  {c.requestedByType !== "human" && (
+                    <StatusBadge tone="info">{c.requestedByType}</StatusBadge>
+                  )}
+                </span>
+              ),
+            },
+            { label: "Submitted", value: formatDateTime(c.createdAt) },
+          ]}
+        />
+      </Section>
+      <Section title="Checks">
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {CHECKS.map((check) => (
+            <li
+              key={check.key}
+              className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3 text-sm"
+            >
+              <span className="text-muted-foreground">{check.label}</span>
+              <CheckBadge result={c[check.key]} className="self-start" />
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title="Notes">
+        <div className="flex flex-col gap-4">
           {notes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No notes.</p>
+            <p className="text-sm text-muted-foreground">No notes yet.</p>
           ) : (
-            <ul className="flex flex-col gap-2 text-sm" data-testid="notes">
+            <ul className="flex flex-col gap-4 text-sm" data-testid="notes">
               {notes.map((n) => (
-                <li key={n.id} className="rounded border p-2">
-                  <div className="text-muted-foreground">
-                    <span className="font-medium text-foreground">{n.authorName}</span>{" "}
-                    {NOTE_LABEL[n.kind]}, {time(n.at)}
+                <li key={n.id} className="flex gap-3">
+                  <Avatar name={n.authorName} agent={n.authorType === "agent"} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2">
+                      <span className="font-medium">{n.authorName}</span>
+                      <span className="text-muted-foreground">{NOTE_LABEL[n.kind]}</span>
+                      <time className="ml-auto text-xs text-muted-foreground">
+                        {formatDateTime(n.at)}
+                      </time>
+                    </div>
+                    <p
+                      className={
+                        n.kind === "info_request"
+                          ? "mt-1 rounded-lg bg-info/10 p-2.5 whitespace-pre-wrap"
+                          : "mt-1 rounded-lg bg-muted/60 p-2.5 whitespace-pre-wrap"
+                      }
+                    >
+                      {n.body}
+                    </p>
                   </div>
-                  <p className="whitespace-pre-wrap">{n.body}</p>
                 </li>
               ))}
             </ul>
           )}
           {can(actor, permissions.note) && <NoteForm caseId={c.id} />}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Audit trail</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AuditTrail entries={audit} />
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </Section>
+      <Section title="Audit trail">
+        <AuditTrail entries={audit} />
+      </Section>
+    </DetailLayout>
   );
 }
