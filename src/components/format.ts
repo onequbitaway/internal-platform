@@ -49,7 +49,7 @@ const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" 
 
 export function formatDetailValue(key: string, value: unknown): string {
   if (value === null || value === undefined) return "none";
-  if (typeof value === "number" && key.endsWith("Cents")) return USD.format(value / 100);
+  if (typeof value === "number" && /_?[cC]ents$/.test(key)) return USD.format(value / 100);
   if (typeof value === "boolean") return value ? "yes" : "no";
   if (typeof value === "string" || typeof value === "number") return String(value);
   if (typeof value === "object" && !Array.isArray(value)) {
