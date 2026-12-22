@@ -125,6 +125,7 @@ describe("kyc decision rules", () => {
     };
     expect(openCaseInput.parse(ok).checkSanctions).toBe("pending");
     expect(openCaseInput.safeParse({ ...ok, country: "XX" }).success).toBe(false);
+    expect(openCaseInput.safeParse({ ...ok, country: "toString" }).success).toBe(false);
     expect(openCaseInput.safeParse({ ...ok, riskLevel: "extreme" }).success).toBe(false);
     expect(openCaseInput.safeParse({ ...ok, customerName: " " }).success).toBe(false);
   });

@@ -115,7 +115,7 @@ export const openCaseInput = z.object({
   customerType: z.enum(CUSTOMER_TYPES).describe("individual or business"),
   country: z
     .string()
-    .refine((c) => c in COUNTRIES, "Unknown country code")
+    .refine((c) => Object.hasOwn(COUNTRIES, c), "Unknown country code")
     .describe(`ISO 3166-1 alpha-2 country code. One of: ${Object.keys(COUNTRIES).join(", ")}`),
   riskLevel: z.enum(RISK_LEVELS).describe("low, medium or high. High risk needs 2 approvers."),
   checkIdDocument: z.enum(CHECK_RESULTS).default("pending").describe("ID document check result"),
