@@ -48,7 +48,8 @@ export async function getCardRequest(actor: Actor, id: string) {
 
 /** The number of pending requests that this actor can decide. */
 export async function countWaitingCardRequests(actor: Actor): Promise<number> {
-  if (!can(actor, permissions.read) || !can(actor, permissions.approve)) return 0;
+  requirePermission(actor, permissions.read);
+  if (!can(actor, permissions.approve)) return 0;
   const email = normalizeEmail((await actorEmail(actor)) ?? "");
   const [row] = await getDb()
     .select({ n: sql<number>`count(*)::int` })
@@ -57,7 +58,7 @@ export async function countWaitingCardRequests(actor: Actor): Promise<number> {
       and(
         eq(cardRequests.status, "pending"),
         sql`lower("ramp_approvals_requests"."requester_email") <> ${email}`,
-        sql`not exists (select 1 from "ramp_approvals_decisions" d where d."request_id" = "ramp_approvals_requests"."id" and lower(d."approver_email") = ${email})`,
+        sql`not exists (select 1 from "ramp_approvals_decisions" d where d."request_id" = "ramp_approvals_requests"."id" and (d."approver_id" = ${actor.id} or lower(d."approver_email") = ${email}))`,
       ),
     );
   return row?.n ?? 0;
