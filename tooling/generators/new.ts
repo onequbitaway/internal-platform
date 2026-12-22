@@ -45,9 +45,7 @@ async function copy(from: string, to: string) {
     else await Bun.write(dest, fill(await Bun.file(src).text()));
   }
 }
-await copy(templateDir, targetDir);
-
-// Add one line to the registry, after the "= [" line.
+// Add one line to the end of the registry list.
 const registryFile = path.join(
   root,
   "src",
@@ -57,12 +55,23 @@ const registryFile = path.join(
 const exportName = kind === "feature" ? `${camel}Feature` : `${camel}Integration`;
 const importFrom = kind === "feature" ? `./${id}/manifest` : `./${id}`;
 let registry = await Bun.file(registryFile).text();
+// Check the registry before the copy, so that a failure leaves no partial folder.
+if (!/= \[\r?\n/.test(registry)) {
+  console.error(`${registryFile} must have its list on separate lines, one entry per line. Stop.`);
+  process.exit(1);
+}
+await copy(templateDir, targetDir);
+const eol = registry.includes("\r\n") ? "\r\n" : "\n";
 registry = registry.replace(
-  /^(import type .*\n)/m,
-  `$1import { ${exportName} } from "${importFrom}";\n`,
+  /^(import type .*\r?\n)/m,
+  `$1import { ${exportName} } from "${importFrom}";${eol}`,
 );
-registry = registry.replace(/(= \[\n)/, `$1  ${exportName},\n`);
+registry = registry.replace(/(= \[\r?\n(?:.*\r?\n)*?)(\];)/, `$1  ${exportName},${eol}$2`);
 await Bun.write(registryFile, registry);
+Bun.spawnSync(["bunx", "biome", "check", "--write", targetDir, registryFile], {
+  stdout: "ignore",
+  stderr: "inherit",
+});
 
 console.log(`Created ${path.relative(root, targetDir)} and registered ${exportName}.`);
 console.log(
