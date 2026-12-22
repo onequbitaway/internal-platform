@@ -24,7 +24,7 @@ function Choice({
   return (
     <Label className="flex flex-col items-start gap-1">
       {label}
-      <select name={name} defaultValue={value} className={SELECT}>
+      <select key={value} name={name} defaultValue={value} className={SELECT}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
