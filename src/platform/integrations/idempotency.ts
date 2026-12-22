@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/platform/db/client";
 import { webhookEvents } from "@/platform/db/schema/webhooks";
 import type { WebhookEvent } from "./types";
@@ -5,6 +6,8 @@ import type { WebhookEvent } from "./types";
 export interface IdempotencyStore {
   /** Return true the first time an event is recorded, false for a duplicate. */
   recordOnce(integration: string, event: WebhookEvent): Promise<boolean>;
+  /** Remove the record of an event, so that a retry of the event is processed. */
+  forget(integration: string, eventId: string): Promise<void>;
 }
 
 export const postgresIdempotencyStore: IdempotencyStore = {
@@ -16,6 +19,11 @@ export const postgresIdempotencyStore: IdempotencyStore = {
       .returning({ id: webhookEvents.eventId });
     return rows.length === 1;
   },
+  async forget(integration, eventId) {
+    await getDb()
+      .delete(webhookEvents)
+      .where(and(eq(webhookEvents.integration, integration), eq(webhookEvents.eventId, eventId)));
+  },
 };
 
 export function memoryIdempotencyStore(): IdempotencyStore {
@@ -26,6 +34,9 @@ export function memoryIdempotencyStore(): IdempotencyStore {
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
+    },
+    async forget(integration, eventId) {
+      seen.delete(`${integration}:${eventId}`);
     },
   };
 }
