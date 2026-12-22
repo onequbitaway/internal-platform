@@ -31,6 +31,7 @@ const columns: ColumnDef<FlagRow, unknown>[] = [
     id: "key",
     accessorFn: (r) => `${r.key} ${r.description}`,
     header: "Flag",
+    sortingFn: (a, b) => a.original.key.localeCompare(b.original.key),
     cell: ({ row }) => (
       <span className="flex max-w-md flex-col">
         <code className="font-mono text-[13px]">{row.original.key}</code>
