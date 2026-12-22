@@ -65,7 +65,9 @@ export async function FlagDetailPage({ actor, params }: PageContext) {
                     {formatDateTime(pending.createdAt)}
                   </span>
                 </div>
-                <p className="rounded-lg bg-muted/60 p-2.5 whitespace-pre-wrap">{pending.reason}</p>
+                <p className="rounded-lg bg-muted/60 p-2.5 break-words whitespace-pre-wrap">
+                  {pending.reason}
+                </p>
                 {canDecide &&
                   (pending.requestedBy === actor.id ? (
                     <p className="rounded-lg bg-muted p-3 text-muted-foreground">
