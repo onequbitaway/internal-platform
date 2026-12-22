@@ -31,7 +31,7 @@ export function ValueForm({
           <input
             type="checkbox"
             name="enabled"
-            defaultChecked={value.enabled}
+            defaultChecked={state.values ? state.values.enabled === "on" : value.enabled}
             className="size-4 accent-primary"
           />
           Enabled

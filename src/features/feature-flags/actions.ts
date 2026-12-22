@@ -60,7 +60,8 @@ export async function setValueAction(_prev: ActionState, formData: FormData): Pr
   const actor = await requireActor();
   const flagKey = field(formData, "flagKey");
   const value = readValue(formData);
-  if (Number.isNaN(value.rolloutPercent)) return { error: ROLLOUT_ERROR };
+  const values = { enabled: value.enabled ? "on" : "", rollout: field(formData, "rollout") };
+  if (Number.isNaN(value.rolloutPercent)) return { error: ROLLOUT_ERROR, values };
   try {
     await setFlagValue(actor, {
       flagKey,
@@ -68,7 +69,7 @@ export async function setValueAction(_prev: ActionState, formData: FormData): Pr
       ...value,
     });
   } catch (e) {
-    return { error: message(e) };
+    return { error: message(e), values };
   }
   revalidatePath(BASE);
   revalidatePath(`${BASE}/${flagKey}`);
@@ -82,7 +83,11 @@ export async function requestChangeAction(
   const actor = await requireActor();
   const flagKey = field(formData, "flagKey");
   const value = readValue(formData);
-  const values = { reason: field(formData, "reason"), rollout: field(formData, "rollout") };
+  const values = {
+    enabled: value.enabled ? "on" : "",
+    reason: field(formData, "reason"),
+    rollout: field(formData, "rollout"),
+  };
   if (Number.isNaN(value.rolloutPercent)) return { error: ROLLOUT_ERROR, values };
   try {
     await requestProductionChange(actor, { flagKey, ...value, reason: values.reason });
