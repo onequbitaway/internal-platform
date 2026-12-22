@@ -37,7 +37,7 @@ export async function CardRequestDetailPage({ actor, params }: PageContext) {
   const amount = formatCents(request.amountCents, request.currency);
 
   const sent = request.decisionSentAt ? (
-    <span className="inline-flex items-center gap-1.5 text-success">
+    <span className="inline-flex items-center gap-1.5">
       <CircleCheck className="size-4" />
       Sent {formatDateTime(request.decisionSentAt)}
     </span>
@@ -106,7 +106,7 @@ export async function CardRequestDetailPage({ actor, params }: PageContext) {
               value: request.url ? (
                 <a
                   href={request.url}
-                  className="inline-flex items-center gap-1 text-primary hover:underline"
+                  className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                   target="_blank"
                   rel="noreferrer"
                 >

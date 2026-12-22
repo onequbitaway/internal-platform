@@ -75,7 +75,7 @@ const columns: ColumnDef<CardRequestRow, unknown>[] = [
     enableGlobalFilter: false,
     cell: ({ row }) =>
       row.original.sent === "yes" ? (
-        <span className="inline-flex items-center gap-1 text-success">
+        <span className="inline-flex items-center gap-1">
           <CircleCheck className="size-4" />
           Sent
         </span>
