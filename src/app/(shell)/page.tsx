@@ -31,9 +31,11 @@ export default async function Home() {
       <PageHeader
         title={`Welcome back, ${firstName}`}
         description={
-          total === 0
-            ? "Nothing waits for your decision."
-            : `${total} ${total === 1 ? "item waits" : "items wait"} for your decision.`
+          !counts.some((c) => c != null)
+            ? "Open an app to start."
+            : total === 0
+              ? "Nothing waits for your decision."
+              : `${total} ${total === 1 ? "item waits" : "items wait"} for your decision.`
         }
       />
       {apps.length === 0 && (
