@@ -44,6 +44,8 @@ function createAuth() {
             clientSecret: e.OIDC_CLIENT_SECRET,
             scopes: ["openid", "profile", "email"],
             pkce: true,
+            // Entra ID must list this URL as a front-channel logout redirect URI.
+            postLogoutRedirectURI: "/sign-in?signedOut=1",
             overrideUserInfo: true,
             // The account key is tid:oid. Entra keeps oid stable for a user in a tenant.
             accountSubject: ({ profile }) => {
