@@ -1,0 +1,67 @@
+# Rules 1.1 and 1.4: use the words of the dictionary, in the forms it
+# gives. The dictionary is not part of this package. Download ASD-STE100,
+# which is free, from https://www.asd-ste100.org and make the module this
+# rule reads from your copy:
+#
+#   pip install pdfplumber
+#   python3 styles/STEDictionary/import.py ASD-STE100_ISSUE9.pdf > words.txt
+#   python3 styles/STEDictionary/dictionary.py words.txt \
+#     > styles/config/scripts/ste_words.tengo
+#
+# Technical nouns and technical verbs (rules 1.5 and 1.12) are the terms
+# of your Vale vocabulary.
+extends: script
+message: "'%s' is not an approved word."
+link: https://www.asd-ste100.org
+level: error
+scope: sentence
+setup: |
+  text := import("text")
+  vale := import("vale")
+  dict := import("config/scripts/ste_words")
+  labels := {note: true, warning: true, caution: true}
+  // A vocabulary term can be several words: each one is accepted.
+  names := func(vocab) {
+    out := {}
+    for term in vocab {
+      for w in text.fields(text.to_lower(term)) { out[w] = true }
+    }
+    return out
+  }
+script: |
+  matches := []
+  known := vale.kept("ste.names", "")
+  if is_undefined(known) {
+    known = vale.keep("ste.names", "", names(vocab))
+  }
+  toks := vale.tagged(scope)
+  for i, t in toks {
+    // The label of a note or a safety instruction is not text.
+    if i + 1 < len(toks) && toks[i+1].text == ":" && !is_undefined(labels[text.to_lower(t.text)]) { continue }
+    // Contractions reports a word with an apostrophe.
+    if !text.re_match(`^[A-Za-z][A-Za-z-]*$`, t.text) { continue }
+    // An abbreviation or an identifier in capitals is a name.
+    if len(t.text) > 1 && text.to_upper(t.text) == t.text { continue }
+    w := text.to_lower(t.text)
+    if !is_undefined(dict.approved[w]) || !is_undefined(known[w]) { continue }
+    use := dict.instead[w]
+    if is_undefined(use) {
+      matches = append(matches, {begin: t.begin, end: t.end})
+    } else {
+      matches = append(matches, {begin: t.begin, end: t.end, message: "'%s' is not an approved word. The dictionary gives: " + use + ".", fix: text.split(use, ", ")})
+    }
+  }
+
+tests:
+  - name: fires
+    input: |
+      Utilize the tool to remove the lid.
+    want: |
+      1:1:STEDictionary.Approved:'Utilize' is not an approved word. The dictionary gives: use.
+      1:32:STEDictionary.Approved:'lid' is not an approved word.
+  - name: clean
+    input: |
+      Use the tool to remove the cover. Set the PWR switch to 2.
+
+      Note: The cover is on the pump.
+    want: ""

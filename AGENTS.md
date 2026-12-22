@@ -1,3 +1,39 @@
+# Agent guide
+
+This repository is an internal-tools platform. It is one Next.js app. Each internal app is a feature. Each external system is an integration.
+
+## Rules
+
+- Use Bun. Do not use npm, pnpm or yarn.
+- Run tasks with mise: `mise run dev`, `mise run lint`, `mise run typecheck`, `mise run test`.
+- Put a new app in `src/features/<id>/`. Run `mise run new:feature <id>` to make it.
+- Put a new external system in `src/integrations/<id>/`. Run `mise run new:integration <id>` to make it.
+- A feature can import from `@/platform`, `@/components` and `@/integrations`. A feature must not import from a different feature.
+- An integration can import only from `@/platform`.
+- Keep routes in `src/app/` thin. Pages come from the feature manifest.
+- Write each change and its audit row in one transaction. Use `withAudit`.
+- Check permissions with `requirePermission`. Mark each approve or reject permission `humanOnly`.
+- An agent (MCP client) can create and read. An agent must never approve.
+- Do not use MCP to connect to systems of record. Use a typed integration client.
+- Write prose, comments and commit messages in ASD-STE100 style. Vale checks them.
+- Use Conventional Commits.
+- Make one small PR for each feature, integration or MCP tool. CI must pass.
+
+## Layout
+
+| Path                     | Contents                                           |
+| ------------------------ | -------------------------------------------------- |
+| `src/app/`               | Routes only                                        |
+| `src/components/ui/`     | shadcn/ui primitives                               |
+| `src/components/`        | Shared composites                                  |
+| `src/features/<id>/`     | One internal app                                   |
+| `src/integrations/<id>/` | One external system                                |
+| `src/platform/`          | Auth, RBAC, audit, approvals, database, registries |
+| `tooling/`               | Generators, checks, Vale styles, local mocks       |
+| `infra/terraform/`       | AWS infrastructure                                 |
+| `.agents/skills/`        | Agent skills                                       |
+
+<!-- vale off -->
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -15,3 +51,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+<!-- vale on -->

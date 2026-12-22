@@ -1,0 +1,38 @@
+[
+  {
+    "sub": "requester",
+    "oid": "00000000-0000-0000-0000-000000000001",
+    "tid": "11111111-1111-1111-1111-111111111111",
+    "preferred_username": "requester@contoso.example",
+    "email": "requester@contoso.example",
+    "name": "Riley Requester",
+    "roles": ["Platform.Requester"]
+  },
+  {
+    "sub": "approver",
+    "oid": "00000000-0000-0000-0000-000000000002",
+    "tid": "11111111-1111-1111-1111-111111111111",
+    "preferred_username": "approver@contoso.example",
+    "email": "approver@contoso.example",
+    "name": "Avery Approver",
+    "roles": ["Platform.Requester", "Platform.Approver"]
+  },
+  {
+    "sub": "approver2",
+    "oid": "00000000-0000-0000-0000-000000000004",
+    "tid": "11111111-1111-1111-1111-111111111111",
+    "preferred_username": "approver2@contoso.example",
+    "email": "approver2@contoso.example",
+    "name": "Blake Approver",
+    "roles": ["Platform.Requester", "Platform.Approver"]
+  },
+  {
+    "sub": "admin",
+    "oid": "00000000-0000-0000-0000-000000000003",
+    "tid": "11111111-1111-1111-1111-111111111111",
+    "preferred_username": "admin@contoso.example",
+    "email": "admin@contoso.example",
+    "name": "Ari Admin",
+    "roles": ["Platform.Admin", "Platform.Approver", "Platform.Requester"]
+  }
+]

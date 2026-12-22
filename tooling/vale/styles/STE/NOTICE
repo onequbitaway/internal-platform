@@ -1,0 +1,25 @@
+STE is MIT licensed; see LICENSE.
+
+Simplified Technical English is the subject of ASD-STE100, a specification
+of the AeroSpace, Security and Defence Industries Association of Europe
+(ASD), which holds its copyright and distributes it at
+https://www.asd-ste100.org.
+
+This package contains no part of the specification. It has none of the
+text of its writing rules, none of its examples, and no entry of its
+dictionary. Each rule here is a check written for Vale, with a comment and
+a message in this project's own words, and the comment names the number of
+the writing rule it helps with so that a writer can find that rule in
+their own copy.
+
+The dictionary rules read a word list that the user supplies.
+STEDictionary/import.py writes one from the user's own copy of the
+specification, on the user's machine. What it writes is taken from the
+specification and is subject to its copyright notice, which permits no
+reproduction or publication without ASD's written authority. The list in
+fixtures/dictionary is a sample for this package's tests: a few common
+words chosen for the test pages, and not a part of any dictionary.
+
+This package is not affiliated with, approved by, or endorsed by ASD. A
+page that passes these rules is not, for that reason, a page that complies
+with ASD-STE100.

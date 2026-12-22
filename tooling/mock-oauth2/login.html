@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Local mock of the Microsoft Entra ID sign-in page. Select a user to sign in with Entra-style claims. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mock Entra ID sign-in</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 28rem; margin: 4rem auto; }
+      button { display: flex; flex-direction: column; gap: .25rem; width: 100%; margin: .5rem 0; padding: .75rem 1rem; text-align: left; border: 1px solid #ccc; border-radius: .5rem; background: #fff; cursor: pointer; }
+      button:hover { background: #f4f4f5; }
+      span { color: #555; font-size: .85rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Mock Entra ID</h1>
+    <p>Local development only. Select a user.</p>
+      <form method="post">
+        <input type="hidden" name="username" value="requester" />
+        <input type="hidden" name="claims" value='{"sub": "requester", "oid": "00000000-0000-0000-0000-000000000001", "tid": "11111111-1111-1111-1111-111111111111", "preferred_username": "requester@contoso.example", "email": "requester@contoso.example", "name": "Riley Requester", "roles": ["Platform.Requester"]}' />
+        <button type="submit"><strong>Riley Requester</strong><span>requester@contoso.example &middot; Platform.Requester</span></button>
+      </form>
+      <form method="post">
+        <input type="hidden" name="username" value="approver" />
+        <input type="hidden" name="claims" value='{"sub": "approver", "oid": "00000000-0000-0000-0000-000000000002", "tid": "11111111-1111-1111-1111-111111111111", "preferred_username": "approver@contoso.example", "email": "approver@contoso.example", "name": "Avery Approver", "roles": ["Platform.Requester", "Platform.Approver"]}' />
+        <button type="submit"><strong>Avery Approver</strong><span>approver@contoso.example &middot; Platform.Requester, Platform.Approver</span></button>
+      </form>
+      <form method="post">
+        <input type="hidden" name="username" value="approver2" />
+        <input type="hidden" name="claims" value='{"sub": "approver2", "oid": "00000000-0000-0000-0000-000000000004", "tid": "11111111-1111-1111-1111-111111111111", "preferred_username": "approver2@contoso.example", "email": "approver2@contoso.example", "name": "Blake Approver", "roles": ["Platform.Requester", "Platform.Approver"]}' />
+        <button type="submit"><strong>Blake Approver</strong><span>approver2@contoso.example &middot; Platform.Requester, Platform.Approver</span></button>
+      </form>
+      <form method="post">
+        <input type="hidden" name="username" value="admin" />
+        <input type="hidden" name="claims" value='{"sub": "admin", "oid": "00000000-0000-0000-0000-000000000003", "tid": "11111111-1111-1111-1111-111111111111", "preferred_username": "admin@contoso.example", "email": "admin@contoso.example", "name": "Ari Admin", "roles": ["Platform.Admin", "Platform.Approver", "Platform.Requester"]}' />
+        <button type="submit"><strong>Ari Admin</strong><span>admin@contoso.example &middot; Platform.Admin, Platform.Approver, Platform.Requester</span></button>
+      </form>
+  </body>
+</html>

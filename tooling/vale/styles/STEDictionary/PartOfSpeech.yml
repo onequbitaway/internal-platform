@@ -1,0 +1,67 @@
+# Rule 1.2: use an approved word as the part of speech the dictionary
+# gives it. "Test" can be an approved noun and not an approved verb: "do
+# a test of the system", not "test the system". Reads the module that
+# Approved.yml says how to make. A past participle is accepted as an adjective (rule 3.3).
+extends: script
+message: "'%s' is used as %s. The dictionary approves it as %s only."
+link: https://www.asd-ste100.org
+level: warning
+scope: sentence
+setup: |
+  text := import("text")
+  vale := import("vale")
+  dict := import("config/scripts/ste_words")
+  class := {NN: "n", NNS: "n", VB: "v", VBD: "v", VBP: "v", VBZ: "v", VBN: "v", VBG: "v", JJ: "adj", JJR: "adj", JJS: "adj", RB: "adv", RBR: "adv", RBS: "adv"}
+  name := {n: "a noun", v: "a verb", adj: "an adjective", adv: "an adverb", pron: "a pronoun", prep: "a preposition", conj: "a conjunction", art: "an article"}
+  has := func(list, c) { return text.contains("," + list + ",", "," + c + ",") }
+  spell := func(list) {
+    out := []
+    for c in text.split(list, ",") {
+      n := name[c]
+      out = append(out, is_undefined(n) ? c : n)
+    }
+    return text.join(out, " or ")
+  }
+script: |
+  matches := []
+  toks := vale.tagged(scope)
+  for i, t in toks {
+    c := class[t.tag]
+    list := dict.approved[text.to_lower(t.text)]
+    if is_undefined(c) || is_undefined(list) || has(list, "any") { continue }
+    prev := i > 0 ? toks[i-1].tag : ""
+    next := i + 1 < len(toks) ? toks[i+1].tag : ""
+    named := prev == "DT" || prev == "JJ" || prev == "PRP$" || prev == "CD"
+    // The tagger reads the verb of "oil the pump" as a noun. A noun with
+    // no article before it and one after it is a verb.
+    if c == "n" && !named && (len(prev) < 2 || prev[:2] != "NN") && (next == "DT" || next == "PRP$") { c = "v" }
+    if has(list, c) { continue }
+    ok := false
+    if c == "v" {
+      // A participle can be an adjective, and a word after an article
+      // or a noun is part of a name, whatever the tagger says.
+      ok = has(list, "adj") && (t.tag == "VBN" || t.tag == "VBG")
+      ok = ok || named || (len(prev) >= 2 && prev[:2] == "NN")
+    } else if c == "n" {
+      ok = !named && prev != "IN"
+    } else if c == "adj" {
+      // A command can open on a verb that the tagger reads as an
+      // adjective ("Close the valve").
+      ok = has(list, "n") || (i == 0 && has(list, "v")) || len(next) < 2 || next[:2] != "NN"
+    }
+    if !ok {
+      matches = append(matches, {begin: t.begin, end: t.end, args: [t.text, name[c], spell(list)]})
+    }
+  }
+
+tests:
+  - name: fires
+    input: |
+      Test the system and then oil the pump.
+    want: |
+      1:1:STEDictionary.PartOfSpeech:'Test' is used as a verb. The dictionary approves it as a noun only.
+      1:26:STEDictionary.PartOfSpeech:'oil' is used as a verb. The dictionary approves it as a noun only.
+  - name: clean
+    input: |
+      Do a test of the system. Put oil on the pump. The valve is closed.
+    want: ""

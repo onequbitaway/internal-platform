@@ -1,0 +1,100 @@
+[tools]
+bun = "1.5.0"
+vale = "3.32.0"
+hk = "2.18.0"
+pkl = "0.33.2"
+terraform = "1.17.3"
+
+[env]
+_.file = ".env"
+# Local development defaults. These values are not secrets. Production values come from AWS Secrets Manager.
+DATABASE_URL = "{{ get_env(name='DATABASE_URL', default='postgres://app:app@localhost:5432/platform') }}"
+DATABASE_MIGRATION_URL = "{{ get_env(name='DATABASE_MIGRATION_URL', default='postgres://postgres:postgres@localhost:5432/platform') }}"
+BETTER_AUTH_URL = "{{ get_env(name='BETTER_AUTH_URL', default='http://localhost:3000') }}"
+BETTER_AUTH_SECRET = "{{ get_env(name='BETTER_AUTH_SECRET', default='local-dev-only-not-a-secret-0123456789') }}"
+OIDC_DISCOVERY_URL = "{{ get_env(name='OIDC_DISCOVERY_URL', default='http://localhost:8080/entra/.well-known/openid-configuration') }}"
+OIDC_CLIENT_ID = "{{ get_env(name='OIDC_CLIENT_ID', default='internal-platform') }}"
+OIDC_CLIENT_SECRET = "{{ get_env(name='OIDC_CLIENT_SECRET', default='local-dev-only') }}"
+INTEGRATIONS_MODE = "{{ get_env(name='INTEGRATIONS_MODE', default='mock') }}"
+
+[tasks.install]
+description = "Install dependencies, Vale styles and Git hooks"
+run = [
+  "bun install --frozen-lockfile",
+  "hk install --mise",
+]
+
+[tasks."services:up"]
+description = "Start Postgres and the mock OIDC server"
+run = "docker compose up -d --wait db oidc"
+
+[tasks."db:generate"]
+description = "Generate a Drizzle migration from schema changes"
+run = "bunx drizzle-kit generate"
+
+[tasks."db:migrate"]
+description = "Apply database migrations"
+run = "bun tooling/db/migrate.ts"
+
+[tasks."db:seed"]
+description = "Load seed data"
+run = "bun tooling/db/seed.ts"
+
+[tasks.dev]
+description = "Start services, migrate, seed and run the app"
+depends = ["install", "services:up"]
+run = [
+  "mise run db:migrate",
+  "mise run db:seed",
+  "bun --bun next dev",
+]
+
+[tasks.lint]
+description = "Run Biome, Vale and the import-boundary check"
+run = [
+  "bunx biome check .",
+  "vale $(git ls-files --cached --others --exclude-standard '*.md' ':!:tooling/vale/**')",
+  "bun tooling/checks/comments.ts",
+  "bun tooling/checks/boundaries.ts",
+]
+
+[tasks.format]
+description = "Format code with Biome"
+run = "bunx biome check --write ."
+
+[tasks.typecheck]
+description = "Run the TypeScript compiler"
+run = "bunx tsc --noEmit"
+
+[tasks.test]
+description = "Run unit tests"
+run = "bun test"
+
+[tasks.boundaries]
+description = "Check import boundaries between features, integrations and platform"
+run = "bun tooling/checks/boundaries.ts"
+
+[tasks.build]
+description = "Build the Next.js app"
+run = "bun --bun next build"
+
+[tasks."commit-msg"]
+description = "Check a commit message (Conventional Commits and Vale STE)"
+run = "bun tooling/checks/commit-msg.ts"
+
+[tasks."new:feature"]
+description = "Create a feature from the template. Usage: mise run new:feature <id>"
+run = "bun tooling/generators/new.ts feature"
+
+[tasks."new:integration"]
+description = "Create an integration from the template. Usage: mise run new:integration <id>"
+run = "bun tooling/generators/new.ts integration"
+
+[tasks."tf:check"]
+description = "Check Terraform format and validate"
+dir = "infra/terraform"
+run = [
+  "terraform fmt -check -recursive",
+  "terraform init -backend=false -input=false",
+  "terraform validate",
+]

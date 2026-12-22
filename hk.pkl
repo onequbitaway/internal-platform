@@ -1,0 +1,37 @@
+amends "hk:/Config.pkl"
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["biome"] {
+        glob = List("*.ts", "*.tsx", "*.js", "*.mjs", "*.json", "*.css")
+        check = "bunx biome check --no-errors-on-unmatched {{files}}"
+        fix = "bunx biome check --write --no-errors-on-unmatched {{files}}"
+      }
+      ["vale"] {
+        glob = List("*.md")
+        check = "vale {{files}}"
+      }
+      ["vale-comments"] {
+        glob = List("*.ts", "*.tsx")
+        check = "bun tooling/checks/comments.ts {{files}}"
+      }
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["commit-msg"] {
+        check = "mise run commit-msg {{commit_msg_file}}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["typecheck"] { check = "mise run typecheck" }
+      ["test"] { check = "mise run test" }
+      ["boundaries"] { check = "mise run boundaries" }
+    }
+  }
+}

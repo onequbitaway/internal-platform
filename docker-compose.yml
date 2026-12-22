@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: platform
+    ports: ["5432:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./tooling/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d platform"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Mock Microsoft Entra ID. Issuer: http://localhost:8080/entra
+  oidc:
+    image: ghcr.io/navikt/mock-oauth2-server:3.0.1
+    ports: ["8080:8080"]
+    environment:
+      JSON_CONFIG_PATH: /config/mock-oauth2.json
+    volumes:
+      - ./tooling/mock-oauth2/config.json:/config/mock-oauth2.json:ro
+      - ./tooling/mock-oauth2/login.html:/config/login.html:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8080/entra/.well-known/openid-configuration >/dev/null || exit 1",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The app in a container. Start it with: docker compose --profile app up --build
+  # It uses the host network so that the browser and the app see the same OIDC issuer URL.
+  app:
+    profiles: ["app"]
+    build: .
+    network_mode: host
+    env_file: [.env.example]
+    depends_on:
+      db: { condition: service_healthy }
+      oidc: { condition: service_healthy }
+
+volumes:
+  db-data:
