@@ -1,8 +1,12 @@
-import Link from "next/link";
+import { CircleAlert, CircleCheck, Clock, ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ApprovalBadge } from "@/components/ApprovalBadge";
+import { ApprovalProgress } from "@/components/ApprovalProgress";
 import { AuditTrail } from "@/components/AuditTrail";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Decisions } from "@/components/Decisions";
+import { DetailLayout, DetailList, Section } from "@/components/DetailLayout";
+import { formatDateTime } from "@/components/format";
+import { PageHeader } from "@/components/PageHeader";
 import type { PageContext } from "@/platform/features/types";
 import { can } from "@/platform/rbac";
 import { permissions } from "../permissions";
@@ -12,7 +16,6 @@ import { actorEmail } from "../service";
 import { DecisionForm } from "./DecisionForm";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const time = (d: Date) => d.toISOString().slice(0, 16).replace("T", " ");
 
 export async function CardRequestDetailPage({ actor, params }: PageContext) {
   const id = params.id ?? "";
@@ -31,95 +34,96 @@ export async function CardRequestDetailPage({ actor, params }: PageContext) {
       : decisions.some((d) => normalizeEmail(d.approverEmail) === email)
         ? "You recorded a decision on this request. A second approver must decide."
         : null;
+  const amount = formatCents(request.amountCents, request.currency);
+
+  const sent = request.decisionSentAt ? (
+    <span className="inline-flex items-center gap-1.5 text-success">
+      <CircleCheck className="size-4" />
+      Sent {formatDateTime(request.decisionSentAt)}
+    </span>
+  ) : request.status === "pending" ? (
+    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+      <Clock className="size-4" />
+      Not yet. The final decision goes to Ramp.
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 text-destructive">
+      <CircleAlert className="size-4" />
+      The send to Ramp failed.
+    </span>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/apps/ramp-approvals" className="text-sm underline">
-        Back to the queue
-      </Link>
-      <div className="flex items-center gap-3">
-        <h2 className="text-xl font-semibold">
-          {request.title}: {formatCents(request.amountCents, request.currency)}
-        </h2>
-        <ApprovalBadge status={request.status} />
-      </div>
-      <Card>
-        <CardContent>
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Amount</dt>
-            <dd>{formatCents(request.amountCents, request.currency)}</dd>
-            <dt className="text-muted-foreground">Requester</dt>
-            <dd>{request.requesterEmail}</dd>
-            <dt className="text-muted-foreground">Ramp request</dt>
-            <dd>
-              {request.url ? (
-                <a href={request.url} className="underline" target="_blank" rel="noreferrer">
+    <DetailLayout
+      header={
+        <PageHeader
+          back={{ href: "/apps/ramp-approvals", label: "Card approvals" }}
+          title={request.title}
+          description={`${amount} card spend request from Ramp`}
+          badges={<ApprovalBadge status={request.status} />}
+        />
+      }
+      aside={
+        <Section title="Approval">
+          <div className="flex flex-col gap-5">
+            <ApprovalProgress
+              approved={approvalCount}
+              required={request.requiredApprovals}
+              status={request.status}
+            />
+            <div className="flex flex-col gap-1 text-sm" data-testid="decision-sent">
+              <span className="text-xs font-medium text-muted-foreground">Sent to Ramp</span>
+              {sent}
+            </div>
+            {decisions.length > 0 && (
+              <Decisions
+                items={decisions.map((d) => ({
+                  id: d.id,
+                  name: d.approverName,
+                  decision: d.decision,
+                  comment: d.comment,
+                  at: d.at,
+                }))}
+              />
+            )}
+            {canDecide &&
+              (blocked ? (
+                <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{blocked}</p>
+              ) : (
+                <DecisionForm requestId={request.id} />
+              ))}
+          </div>
+        </Section>
+      }
+    >
+      <Section title="Request">
+        <DetailList
+          items={[
+            { label: "Amount", value: <span className="font-medium">{amount}</span> },
+            { label: "Requester", value: request.requesterEmail },
+            {
+              label: "Ramp request",
+              value: request.url ? (
+                <a
+                  href={request.url}
+                  className="inline-flex items-center gap-1 text-primary hover:underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {request.rampRequestId}
+                  <ExternalLink className="size-3.5" />
                 </a>
               ) : (
                 request.rampRequestId
-              )}
-            </dd>
-            <dt className="text-muted-foreground">Received</dt>
-            <dd>{time(request.createdAt)}</dd>
-            <dt className="text-muted-foreground">Approvals</dt>
-            <dd data-testid="approval-count">
-              {approvalCount} of {request.requiredApprovals}
-            </dd>
-            <dt className="text-muted-foreground">Sent to Ramp</dt>
-            <dd data-testid="decision-sent">
-              {request.decisionSentAt
-                ? `Yes, ${time(request.decisionSentAt)}`
-                : request.status === "pending"
-                  ? "Not yet. The final decision goes to Ramp."
-                  : "No. The send to Ramp failed."}
-            </dd>
-          </dl>
-        </CardContent>
-      </Card>
-
-      {decisions.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Decisions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-1 text-sm">
-              {decisions.map((d) => (
-                <li key={d.id}>
-                  <span className="font-medium">{d.approverName}</span> {d.decision}d
-                  {d.comment ? `: ${d.comment}` : ""}{" "}
-                  <span className="text-muted-foreground">{time(d.at)}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-
-      {canDecide && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Decision</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {blocked ? (
-              <p className="text-sm text-muted-foreground">{blocked}</p>
-            ) : (
-              <DecisionForm requestId={request.id} />
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Audit trail</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AuditTrail entries={audit} />
-        </CardContent>
-      </Card>
-    </div>
+              ),
+            },
+            { label: "Received", value: formatDateTime(request.createdAt) },
+          ]}
+        />
+      </Section>
+      <Section title="Audit trail">
+        <AuditTrail entries={audit} />
+      </Section>
+    </DetailLayout>
   );
 }
