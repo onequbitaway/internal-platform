@@ -18,6 +18,9 @@ This repository is an internal-tools platform. It is one Next.js app. Each inter
 - Write prose, comments and commit messages in ASD-STE100 style. Vale checks them.
 - Use Conventional Commits.
 - Make one small PR for each feature, integration or MCP tool. CI must pass.
+- When a PR changes the frontend (`.tsx` or `.css` in `src/`), put screenshots in the PR description. Use a 1440x900 window.
+- When a PR changes routing (route handlers, `src/proxy.ts`, registries, manifests, webhook or MCP dispatch, ALB or Compose networking), put a Mermaid diagram of the request path in the PR description.
+- The `pr-evidence` CI check makes sure that the screenshots and the diagram are there (`tooling/checks/pr-evidence.ts`).
 
 ## Layout
 
