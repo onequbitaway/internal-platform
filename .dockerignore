@@ -1,0 +1,16 @@
+.git
+.github
+.next
+.vale-comments
+.terraform
+node_modules
+dist
+infra
+.agents
+*.md
+.env
+.env.*
+!.env.example
+*.tfstate*
+Dockerfile
+docker-compose.yml
