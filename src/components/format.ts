@@ -45,16 +45,23 @@ export function humanizeKey(key: string): string {
   );
 }
 
-const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+function formatMoney(cents: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+  } catch {
+    return `${(cents / 100).toFixed(2)} ${currency}`;
+  }
+}
 
-export function formatDetailValue(key: string, value: unknown): string {
+/** A value in cents shows in `currency`. The default is USD. */
+export function formatDetailValue(key: string, value: unknown, currency = "USD"): string {
   if (value === null || value === undefined) return "none";
-  if (typeof value === "number" && /_?[cC]ents$/.test(key)) return USD.format(value / 100);
+  if (typeof value === "number" && /_?[cC]ents$/.test(key)) return formatMoney(value, currency);
   if (typeof value === "boolean") return value ? "yes" : "no";
   if (typeof value === "string" || typeof value === "number") return String(value);
   if (typeof value === "object" && !Array.isArray(value)) {
     return Object.entries(value)
-      .map(([k, v]) => `${humanizeKey(k).toLowerCase()} ${formatDetailValue(k, v)}`)
+      .map(([k, v]) => `${humanizeKey(k).toLowerCase()} ${formatDetailValue(k, v, currency)}`)
       .join(", ");
   }
   return JSON.stringify(value);

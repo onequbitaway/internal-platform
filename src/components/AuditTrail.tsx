@@ -7,6 +7,7 @@ const INLINE_FIELDS = 4;
 
 function Details({ data }: { data: Record<string, unknown> }) {
   const entries = Object.entries(data);
+  const currency = typeof data.currency === "string" ? data.currency : undefined;
   const list = (
     <dl className="mt-1.5 flex flex-wrap gap-1.5">
       {entries.map(([k, v]) => (
@@ -15,7 +16,7 @@ function Details({ data }: { data: Record<string, unknown> }) {
           className="flex max-w-full min-w-0 gap-1 rounded-md bg-muted px-2 py-0.5 text-xs"
         >
           <dt className="shrink-0 text-muted-foreground">{humanizeKey(k)}:</dt>
-          <dd className="min-w-0 break-words">{formatDetailValue(k, v)}</dd>
+          <dd className="min-w-0 break-words">{formatDetailValue(k, v, currency)}</dd>
         </div>
       ))}
     </dl>
