@@ -25,6 +25,14 @@ An integration is one external system in `src/integrations/<id>/`. The generator
 13. Run `mise run lint`, `mise run typecheck` and `mise run build`.
 14. Open one PR for the integration.
 
+## Diagram example
+
+```mermaid
+flowchart LR
+  Workday -->|signed webhook| Route["/api/webhooks/workday"] --> Check["HMAC and idempotency"] --> Sub["Feature subscription"]
+  Sub --> Client["Workday client or mock"] --> Workday
+```
+
 ## What the platform does
 
 - `/api/webhooks/<id>` receives the events.

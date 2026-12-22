@@ -27,7 +27,17 @@ A feature is one internal app in `src/features/<id>/`. The generator makes all t
 15. Change or remove the MCP tools in `mcp.ts`. Read `.agents/skills/add-mcp-tool/SKILL.md`.
 16. Add tests in `<id>.test.ts` for the rules of the feature.
 17. Run `mise run lint`, `mise run typecheck`, `mise run test` and `mise run build`.
-18. Open one PR for the feature.
+18. Take screenshots of each new page at 1440x900. Embed them in the PR description.
+19. Add a Mermaid diagram of the routes of the feature to the PR description.
+20. Open one PR for the feature. Use the PR template.
+
+## Diagram example
+
+```mermaid
+flowchart LR
+  Browser --> Shell["/apps/vendor-risk"] --> Manifest["vendor-risk manifest"] --> Page
+  Page --> Action["Server action"] --> Service["service.ts"] --> DB[(Postgres)]
+```
 
 ## Files
 

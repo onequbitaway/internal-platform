@@ -18,6 +18,17 @@
 
 The agent skills in `.agents/skills/` give the steps for each type of change. People can use them too.
 
+## What a PR needs
+
+- Keep the change small and on one subject.
+- A bug fix has a test that fails before the fix and passes after it.
+- In the PR description, tell what changed and list the commands that you ran.
+- A frontend change (`.tsx` or `.css` files in `src/`) needs screenshots at 1440x900. Embed the images in the PR description.
+- A routing change needs a Mermaid diagram of the request path in the PR description.
+- If the change makes a line in `README.md`, `CONTRIBUTING.md` or an `AGENTS.md` untrue, fix that line in the same PR.
+
+Routing changes include route handlers, `src/proxy.ts`, the registries, feature manifests, webhook and MCP dispatch, the ALB and network Terraform, and `docker-compose.yml`. The CI step "PR evidence" checks the screenshots and the diagram. `.github/CODEOWNERS` sets the reviewers.
+
 ## Checks
 
 | Task                 | Checks                                                            |

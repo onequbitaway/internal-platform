@@ -22,13 +22,22 @@ A feature registers its MCP tools in its manifest. The MCP endpoint at `/api/mcp
 10. Make sure that `mcpTools` from `mcp.ts` is in the manifest.
 11. Add a test that calls the tool with `callMcpTool` and an actor of type `agent`.
 12. Run `mise run lint`, `mise run typecheck` and `mise run test`.
-13. Open one PR for the tool.
+13. Add a Mermaid diagram of the request path to the PR description.
+14. Open one PR for the tool. Use the PR template.
 
 ## Rules
 
 - An agent can create and read. An agent can never approve or reject.
 - Do not use a `humanOnly` permission. `defineMcpTool` throws an error for it.
 - Do not use MCP to connect to a system of record. Use a typed integration client.
+
+## Diagram example
+
+```mermaid
+flowchart LR
+  Agent -->|MCP call| Endpoint["/api/mcp"] --> Registry["Feature registry"] --> Tool["refunds.list_pending"]
+  Tool --> Check["requirePermission"] --> Service["queries.ts"] --> DB[(Postgres)]
+```
 
 ## Example
 
