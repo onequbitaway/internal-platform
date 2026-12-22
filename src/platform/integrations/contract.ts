@@ -71,5 +71,23 @@ export function runIntegrationContract(create: () => Integration, fixtures: Cont
       expect(second.body).toEqual({ ok: true, duplicate: true });
       expect(calls).toBe(1);
     });
+
+    test("webhook: a retry is processed after a subscriber fails", async () => {
+      const store = memoryIdempotencyStore();
+      let calls = 0;
+      const sub: WebhookSubscription = {
+        integration: integration.id,
+        event: "*",
+        handle: async () => {
+          calls++;
+          if (calls === 1) throw new Error("subscriber down");
+        },
+      };
+      const first = await processWebhook(integration, body, signed(), [sub], store);
+      expect(first.status).toBe(500);
+      const retry = await processWebhook(integration, body, signed(), [sub], store);
+      expect(retry.body).toEqual({ ok: true, duplicate: false });
+      expect(calls).toBe(2);
+    });
   });
 }

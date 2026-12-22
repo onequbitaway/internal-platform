@@ -1,6 +1,7 @@
 import type { FeatureManifest } from "@/platform/features/types";
 import { auditFeature } from "./audit/manifest";
 import { kycFeature } from "./kyc/manifest";
+import { rampApprovalsFeature } from "./ramp-approvals/manifest";
 import { refundsFeature } from "./refunds/manifest";
 
 // The feature registry. One line for each feature. `mise run new:feature` adds the line.
@@ -8,5 +9,6 @@ import { refundsFeature } from "./refunds/manifest";
 export const features: FeatureManifest[] = [
   auditFeature,
   refundsFeature,
+  rampApprovalsFeature,
   kycFeature,
 ];
