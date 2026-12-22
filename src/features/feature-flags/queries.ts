@@ -1,8 +1,8 @@
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { listAuditEntries } from "@/platform/audit";
 import type { Actor } from "@/platform/auth/actor";
 import { getDb } from "@/platform/db/client";
-import { requirePermission } from "@/platform/rbac";
+import { can, requirePermission } from "@/platform/rbac";
 import { permissions } from "./permissions";
 import { type Environment, type FlagState, normalizeValue } from "./policy";
 import { changeRequests, flags, flagValues } from "./schema";
@@ -59,4 +59,15 @@ export async function getFlag(actor: Actor, key: string) {
     listAuditEntries({ entityType: ENTITY_TYPE, entityId: flag.id }, db),
   ]);
   return { flag, values, requests, audit };
+}
+
+/** The number of pending production changes that this actor can decide. */
+export async function countWaitingChanges(actor: Actor): Promise<number> {
+  requirePermission(actor, permissions.read);
+  if (!can(actor, permissions.approve)) return 0;
+  const [row] = await getDb()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(changeRequests)
+    .where(and(eq(changeRequests.status, "pending"), ne(changeRequests.requestedBy, actor.id)));
+  return row?.n ?? 0;
 }

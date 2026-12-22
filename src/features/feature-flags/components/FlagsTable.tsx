@@ -1,7 +1,7 @@
 "use client";
 
 import { type ColumnDef, DataTable } from "@/components/DataTable";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { type Environment, type FlagState, STATE_BANDS, stateBand } from "../policy";
 import { ValueBadge } from "./ValueBadge";
 
@@ -27,13 +27,16 @@ function envColumn(env: Environment, header: string): ColumnDef<FlagRow, unknown
 }
 
 const columns: ColumnDef<FlagRow, unknown>[] = [
-  { accessorKey: "key", header: "Key", cell: ({ row }) => <code>{row.original.key}</code> },
   {
-    accessorKey: "description",
-    header: "Description",
+    id: "key",
+    accessorFn: (r) => `${r.key} ${r.description}`,
+    header: "Flag",
     cell: ({ row }) => (
-      <span className="line-clamp-1 max-w-md whitespace-normal text-muted-foreground">
-        {row.original.description}
+      <span className="flex max-w-md flex-col">
+        <code className="font-mono text-[13px]">{row.original.key}</code>
+        <span className="line-clamp-1 text-xs font-normal whitespace-normal text-muted-foreground">
+          {row.original.description}
+        </span>
       </span>
     ),
   },
@@ -47,7 +50,11 @@ const columns: ColumnDef<FlagRow, unknown>[] = [
     enableGlobalFilter: false,
     filterFn: "equalsString",
     cell: ({ row }) =>
-      row.original.pending === "yes" ? <Badge variant="secondary">pending</Badge> : null,
+      row.original.pending === "yes" ? (
+        <StatusBadge tone="warning">Waits for approval</StatusBadge>
+      ) : (
+        <span className="text-muted-foreground">None</span>
+      ),
   },
 ];
 
