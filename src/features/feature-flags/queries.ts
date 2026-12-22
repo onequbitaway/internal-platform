@@ -16,7 +16,7 @@ export async function listFlags(actor: Actor, filter: { search?: string; limit?:
   requirePermission(actor, permissions.read);
   const db = getDb();
   const [rows, values, pending] = await Promise.all([
-    db.select().from(flags).orderBy(asc(flags.key)).limit(500),
+    db.select().from(flags).orderBy(asc(flags.key)),
     db.select().from(flagValues),
     db
       .select({ id: changeRequests.id, flagId: changeRequests.flagId })
