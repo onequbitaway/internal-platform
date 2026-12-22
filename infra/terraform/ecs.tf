@@ -28,6 +28,7 @@ resource "aws_ecs_cluster" "main" {
 }
 
 # Each task runs the migrate container first. The app container starts only when the migrations succeed.
+# The migrate container connects as the RDS owner. The app container connects as the "app" role.
 resource "aws_ecs_task_definition" "app" {
   family                   = local.prefix
   requires_compatibilities = ["FARGATE"]
@@ -49,9 +50,14 @@ resource "aws_ecs_task_definition" "app" {
       essential        = false
       command          = ["bun", "migrate.js"]
       logConfiguration = local.log_config
+      environment = [{
+        name  = "DATABASE_MIGRATION_URL"
+        value = "postgres://${aws_db_instance.db.username}@${aws_db_instance.db.endpoint}/${aws_db_instance.db.db_name}?sslmode=require"
+      }]
+      # The password comes from the secret that RDS rotates. Each new task reads the current value.
       secrets = [{
-        name      = "DATABASE_MIGRATION_URL"
-        valueFrom = aws_secretsmanager_secret.app["DATABASE_MIGRATION_URL"].arn
+        name      = "PGPASSWORD"
+        valueFrom = "${aws_db_instance.db.master_user_secret[0].secret_arn}:password::"
       }]
     },
     {

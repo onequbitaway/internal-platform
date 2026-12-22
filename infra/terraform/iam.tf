@@ -21,8 +21,11 @@ resource "aws_iam_role_policy_attachment" "execution" {
 
 data "aws_iam_policy_document" "read_secrets" {
   statement {
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [for s in aws_secretsmanager_secret.app : s.arn]
+    actions = ["secretsmanager:GetSecretValue"]
+    resources = concat(
+      [for s in aws_secretsmanager_secret.app : s.arn],
+      [aws_db_instance.db.master_user_secret[0].secret_arn],
+    )
   }
 }
 
