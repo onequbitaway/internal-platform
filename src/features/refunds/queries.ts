@@ -48,7 +48,8 @@ export async function getRefund(actor: Actor, id: string) {
 
 /** The number of pending refunds that this actor can decide. */
 export async function countWaitingRefunds(actor: Actor): Promise<number> {
-  if (!can(actor, permissions.read) || !can(actor, permissions.approve)) return 0;
+  requirePermission(actor, permissions.read);
+  if (!can(actor, permissions.approve)) return 0;
   const [row] = await getDb()
     .select({ n: sql<number>`count(*)::int` })
     .from(refundRequests)
