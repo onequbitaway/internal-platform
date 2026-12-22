@@ -11,9 +11,12 @@ export interface WebhookSubscription {
 
 export type WebhookResult =
   | { status: 200; body: { ok: true; duplicate: boolean } }
-  | { status: 400 | 401 | 404; body: { ok: false; error: string } };
+  | { status: 400 | 401 | 404 | 500; body: { ok: false; error: string } };
 
-/** Verify the signature, drop duplicates, then send the event to each subscriber. */
+/**
+ * Verify the signature, drop duplicates, then send the event to each subscriber.
+ * If a subscriber fails, the platform forgets the event and returns 500, so the sender can try again.
+ */
 export async function processWebhook(
   integration: Integration,
   rawBody: string,
@@ -35,10 +38,16 @@ export async function processWebhook(
   if (!(await store.recordOnce(integration.id, event))) {
     return { status: 200, body: { ok: true, duplicate: true } };
   }
-  for (const sub of subscriptions) {
-    if (sub.integration === integration.id && (sub.event === "*" || sub.event === event.type)) {
-      await sub.handle(event);
+  try {
+    for (const sub of subscriptions) {
+      if (sub.integration === integration.id && (sub.event === "*" || sub.event === event.type)) {
+        await sub.handle(event);
+      }
     }
+  } catch (err) {
+    console.error(`webhook ${integration.id} ${event.id}: a subscriber failed`, err);
+    await store.forget(integration.id, event.id);
+    return { status: 500, body: { ok: false, error: "subscriber failed" } };
   }
   return { status: 200, body: { ok: true, duplicate: false } };
 }

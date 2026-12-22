@@ -1,5 +1,5 @@
 {
-  "id": "015a5957-9f95-4848-b202-0f7cbaf44c0a",
+  "id": "f7f9344b-d2c6-462d-b413-a4e2bcff763b",
   "prevId": "f0069bba-4935-4d07-94e8-a539fdb9cca2",
   "version": "7",
   "dialect": "postgresql",
@@ -512,8 +512,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.feature_flags_change_requests": {
-      "name": "feature_flags_change_requests",
+    "public.ramp_approvals_decisions": {
+      "name": "ramp_approvals_decisions",
       "schema": "",
       "columns": {
         "id": {
@@ -523,41 +523,133 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "flag_id": {
-          "name": "flag_id",
+        "request_id": {
+          "name": "request_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "from_enabled": {
-          "name": "from_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "from_rollout_percent": {
-          "name": "from_rollout_percent",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "to_enabled": {
-          "name": "to_enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "to_rollout_percent": {
-          "name": "to_rollout_percent",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reason": {
-          "name": "reason",
+        "approver_id": {
+          "name": "approver_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "approver_email": {
+          "name": "approver_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "approver_name": {
+          "name": "approver_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decision": {
+          "name": "decision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "comment": {
+          "name": "comment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ramp_approvals_decisions_request_id_ramp_approvals_requests_id_fk": {
+          "name": "ramp_approvals_decisions_request_id_ramp_approvals_requests_id_fk",
+          "tableFrom": "ramp_approvals_decisions",
+          "tableTo": "ramp_approvals_requests",
+          "columnsFrom": [
+            "request_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ramp_approvals_decisions_one_per_approver": {
+          "name": "ramp_approvals_decisions_one_per_approver",
+          "nullsNotDistinct": false,
+          "columns": [
+            "request_id",
+            "approver_email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ramp_approvals_requests": {
+      "name": "ramp_approvals_requests",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "ramp_request_id": {
+          "name": "ramp_request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_id": {
+          "name": "event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requester_email": {
+          "name": "requester_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "status": {
           "name": "status",
@@ -566,21 +658,9 @@
           "notNull": true,
           "default": "'pending'"
         },
-        "requested_by": {
-          "name": "requested_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "requested_by_name": {
-          "name": "requested_by_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "requested_by_type": {
-          "name": "requested_by_type",
-          "type": "text",
+        "required_approvals": {
+          "name": "required_approvals",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -591,37 +671,25 @@
           "notNull": true,
           "default": "now()"
         },
-        "decided_by": {
-          "name": "decided_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decided_by_name": {
-          "name": "decided_by_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decision_comment": {
-          "name": "decision_comment",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "decided_at": {
           "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decision_sent_at": {
+          "name": "decision_sent_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }
       },
       "indexes": {
-        "feature_flags_change_requests_flag_idx": {
-          "name": "feature_flags_change_requests_flag_idx",
+        "ramp_approvals_requests_status_idx": {
+          "name": "ramp_approvals_requests_status_idx",
           "columns": [
             {
-              "expression": "flag_id",
+              "expression": "status",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -637,197 +705,26 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "feature_flags_change_requests_one_pending": {
-          "name": "feature_flags_change_requests_one_pending",
-          "columns": [
-            {
-              "expression": "flag_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"feature_flags_change_requests\".\"status\" = 'pending'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
-      "foreignKeys": {
-        "feature_flags_change_requests_flag_id_feature_flags_flags_id_fk": {
-          "name": "feature_flags_change_requests_flag_id_feature_flags_flags_id_fk",
-          "tableFrom": "feature_flags_change_requests",
-          "tableTo": "feature_flags_flags",
-          "columnsFrom": [
-            "flag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "feature_flags_change_requests_rollout_range": {
-          "name": "feature_flags_change_requests_rollout_range",
-          "value": "\"feature_flags_change_requests\".\"to_rollout_percent\" is null or (\"feature_flags_change_requests\".\"to_rollout_percent\" between 0 and 100)"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.feature_flags_values": {
-      "name": "feature_flags_values",
-      "schema": "",
-      "columns": {
-        "flag_id": {
-          "name": "flag_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "environment": {
-          "name": "environment",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "enabled": {
-          "name": "enabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "rollout_percent": {
-          "name": "rollout_percent",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_by": {
-          "name": "updated_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_by_name": {
-          "name": "updated_by_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "feature_flags_values_flag_id_feature_flags_flags_id_fk": {
-          "name": "feature_flags_values_flag_id_feature_flags_flags_id_fk",
-          "tableFrom": "feature_flags_values",
-          "tableTo": "feature_flags_flags",
-          "columnsFrom": [
-            "flag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "feature_flags_values_flag_id_environment_pk": {
-          "name": "feature_flags_values_flag_id_environment_pk",
-          "columns": [
-            "flag_id",
-            "environment"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "feature_flags_values_rollout_range": {
-          "name": "feature_flags_values_rollout_range",
-          "value": "\"feature_flags_values\".\"rollout_percent\" is null or (\"feature_flags_values\".\"rollout_percent\" between 0 and 100)"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.feature_flags_flags": {
-      "name": "feature_flags_flags",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "owner": {
-          "name": "owner",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by_name": {
-          "name": "created_by_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "feature_flags_flags_key_unique": {
-          "name": "feature_flags_flags_key_unique",
+        "ramp_approvals_requests_ramp_request_id_unique": {
+          "name": "ramp_approvals_requests_ramp_request_id_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "key"
+            "ramp_request_id"
           ]
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "ramp_approvals_requests_amount_not_negative": {
+          "name": "ramp_approvals_requests_amount_not_negative",
+          "value": "\"ramp_approvals_requests\".\"amount_cents\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.refunds_decisions": {
