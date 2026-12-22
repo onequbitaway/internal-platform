@@ -10,7 +10,7 @@ export default async function SignIn({
 }) {
   const { signedOut } = await searchParams;
   return (
-    <main className="flex flex-1 items-center justify-center bg-gradient-to-b from-primary/10 via-background to-background p-6">
+    <main className="flex flex-1 items-center justify-center bg-muted/40 p-6">
       <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border bg-card p-8 shadow-sm">
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
@@ -24,7 +24,7 @@ export default async function SignIn({
         {signedOut && (
           <p
             role="status"
-            className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-success"
+            className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm"
           >
             <CircleCheck className="size-4" />
             You signed out. Sign in again to switch users.

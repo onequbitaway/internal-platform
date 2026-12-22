@@ -114,7 +114,7 @@ export function DataTable<T>({
                 <select
                   className={cn(
                     "h-8 appearance-none rounded-lg border border-input bg-background pr-7 pl-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
-                    value && "border-primary/50 bg-primary/5 text-primary",
+                    value && "border-foreground/40 bg-muted",
                   )}
                   value={value}
                   disabled={!hydrated}
@@ -211,7 +211,7 @@ export function DataTable<T>({
                       {i === 0 && rowHref ? (
                         <Link
                           data-row-link
-                          className="font-medium text-foreground hover:text-primary hover:underline"
+                          className="font-medium text-foreground hover:underline"
                           href={rowHref(row.original)}
                         >
                           {content}

@@ -25,7 +25,7 @@ export function SidebarNav({ nav }: { nav: readonly ShellNavItem[] }) {
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-        active && "bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary",
+        active && "bg-muted font-medium text-foreground",
       )}
     >
       {icon}

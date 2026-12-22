@@ -30,7 +30,11 @@ export function ApprovalProgress({
           className={cn(
             "h-1.5 flex-1 rounded-full",
             size === "sm" ? "w-4 flex-none" : "",
-            rejected ? "bg-destructive/60" : i < approved ? "bg-success" : "bg-muted-foreground/20",
+            rejected
+              ? "bg-destructive/60"
+              : i < approved
+                ? "bg-foreground"
+                : "bg-muted-foreground/20",
           )}
         />
       ))}

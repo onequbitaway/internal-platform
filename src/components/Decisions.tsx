@@ -25,10 +25,10 @@ export function Decisions({ items }: { items: readonly DecisionItem[] }) {
           <span
             className={
               d.decision === "approve"
-                ? "grid size-6 shrink-0 place-items-center rounded-full bg-success/10 text-success"
+                ? "grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-background"
                 : d.decision === "reject"
                   ? "grid size-6 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive"
-                  : "grid size-6 shrink-0 place-items-center rounded-full bg-info/10 text-info"
+                  : "grid size-6 shrink-0 place-items-center rounded-full bg-muted text-foreground"
             }
           >
             {d.decision === "reject" ? <X className="size-3.5" /> : <Check className="size-3.5" />}
