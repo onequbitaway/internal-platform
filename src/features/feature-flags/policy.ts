@@ -113,8 +113,8 @@ export type DecideChangeInput = z.input<typeof decideChangeInput>;
 
 /** Parse the rollout field of a form. An empty field means all traffic. Return NaN when the text is not valid. */
 export function parseRollout(text: string): number | null {
-  const clean = text.trim().replace(/%$/, "");
-  if (clean === "") return null;
+  if (text.trim() === "") return null;
+  const clean = text.trim().replace(/%$/, "").trim();
   if (!/^\d{1,3}$/.test(clean)) return Number.NaN;
   const n = Number(clean);
   return n > 100 ? Number.NaN : n;

@@ -121,6 +121,7 @@ describe("feature flag rules", () => {
     expect(parseRollout("101")).toBeNaN();
     expect(parseRollout("2.5")).toBeNaN();
     expect(parseRollout("-1")).toBeNaN();
+    expect(parseRollout("%")).toBeNaN();
   });
 
   test("validates the flag key", () => {
