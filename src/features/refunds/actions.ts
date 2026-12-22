@@ -8,7 +8,11 @@ import { createRefundRequest, decideRefundRequest } from "./service";
 
 export interface ActionState {
   error?: string;
+  /** The submitted text. The form shows it again after an error, because React resets the form. */
+  values?: Record<string, string>;
 }
+
+const REFUND_FIELDS = ["customerName", "customerEmail", "paymentReference", "amount", "reason"];
 
 function message(e: unknown): string {
   if (e && typeof e === "object" && "issues" in e && Array.isArray(e.issues)) {
@@ -24,18 +28,21 @@ export async function createRefundAction(
   formData: FormData,
 ): Promise<ActionState> {
   const actor = await requireActor();
+  const values = Object.fromEntries(
+    REFUND_FIELDS.map((f) => [f, String(formData.get(f) ?? "")]),
+  ) as Record<string, string>;
   let id: string;
   try {
     const row = await createRefundRequest(actor, {
-      customerName: String(formData.get("customerName") ?? ""),
-      customerEmail: String(formData.get("customerEmail") ?? ""),
-      paymentReference: String(formData.get("paymentReference") ?? ""),
-      amountCents: parseDollars(String(formData.get("amount") ?? "")),
-      reason: String(formData.get("reason") ?? ""),
+      customerName: values.customerName ?? "",
+      customerEmail: values.customerEmail ?? "",
+      paymentReference: values.paymentReference ?? "",
+      amountCents: parseDollars(values.amount ?? ""),
+      reason: values.reason ?? "",
     });
     id = row.id;
   } catch (e) {
-    return { error: message(e) };
+    return { error: message(e), values };
   }
   revalidatePath("/apps/refunds");
   redirect(`/apps/refunds/${id}`);
