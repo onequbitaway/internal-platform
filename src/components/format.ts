@@ -38,7 +38,7 @@ export function humanizeAction(action: string): string {
 export function humanizeKey(key: string): string {
   return capitalize(
     key
-      .replace(/Cents$/, "")
+      .replace(/_?[cC]ents$/, "")
       .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
       .replaceAll("_", " ")
       .toLowerCase(),
