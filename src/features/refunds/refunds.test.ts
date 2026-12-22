@@ -66,6 +66,9 @@ describe("refund policy", () => {
     expect(parseDollars("0.5")).toBe(50);
     expect(parseDollars("12.345")).toBeNaN();
     expect(parseDollars("abc")).toBeNaN();
+    expect(parseDollars("50,00")).toBeNaN();
+    expect(parseDollars("1,2345")).toBeNaN();
+    expect(parseDollars("12,345,678.90")).toBe(1_234_567_890);
   });
 
   test("the input schema rejects a zero amount and a bad email", () => {

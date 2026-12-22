@@ -31,11 +31,11 @@ export function formatCents(cents: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
 }
 
-/** Parse a dollar amount such as "1,250.50" to cents. Return NaN when the text is not valid. */
+/** Parse a dollar amount such as "1,250.50" to cents. A comma must separate groups of 3 digits. Return NaN when the text is not valid. */
 export function parseDollars(text: string): number {
-  const clean = text.replaceAll(",", "").replace(/^\$/, "").trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return Number.NaN;
-  return Math.round(Number(clean) * 100);
+  const clean = text.trim().replace(/^\$/, "");
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(clean)) return Number.NaN;
+  return Math.round(Number(clean.replaceAll(",", "")) * 100);
 }
 
 export const AMOUNT_BANDS = [
