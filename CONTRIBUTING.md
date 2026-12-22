@@ -27,7 +27,7 @@ The agent skills in `.agents/skills/` give the steps for each type of change. Pe
 - A routing change needs a Mermaid diagram of the request path in the PR description.
 - If the change makes a line in `README.md`, `CONTRIBUTING.md` or an `AGENTS.md` untrue, fix that line in the same PR.
 
-Routing changes include route handlers, `src/proxy.ts`, the registries, feature manifests, webhook and MCP dispatch, the ALB and network Terraform, and `docker-compose.yml`. The CI step "PR evidence" checks the screenshots and the diagram. `.github/CODEOWNERS` sets the reviewers.
+Routing changes include route handlers, `src/proxy.ts`, the registries, feature manifests, webhook and MCP dispatch, the ALB and network Terraform, and `docker-compose.yml`. The CI check `pr-evidence` (`tooling/checks/pr-evidence.ts`) checks the screenshots and the diagram. It fails when a frontend change has no image or a routing change has no Mermaid block. `.github/CODEOWNERS` sets the reviewers.
 
 ## Checks
 

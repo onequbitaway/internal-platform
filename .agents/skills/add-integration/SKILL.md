@@ -12,18 +12,17 @@ An integration is one external system in `src/integrations/<id>/`. The generator
 
 1. Select a lowercase ID, for example `workday`. Use only `a-z`, `0-9` and `-`.
 2. Run `mise run new:integration <id>`.
-3. Make sure that the `integrations` list in `src/integrations/index.ts` has the new integration. If it does not, add it.
-4. Run `mise run format`.
-5. In `client.ts`, add a typed method for each API call. Validate each response with Zod.
-6. In `mock.ts`, give each client method a mock. The mock keeps data in memory.
-7. In `webhook.ts`, set the signature header and the event schema.
-8. Read the webhook secret from the environment. Add the variable to `.env.example` with a local value only.
-9. In `contract.test.ts`, give a valid webhook body.
-10. Write each call that changes data as an `IntegrationStep`. Send the step idempotency key to the external system.
-11. If a feature must get webhook events, add a subscription to the `webhooks` list in the manifest of that feature.
-12. Run `mise run test`. The shared contract suite must pass.
-13. Run `mise run lint`, `mise run typecheck` and `mise run build`.
-14. Open one PR for the integration.
+3. Run `mise run format`.
+4. In `client.ts`, add a typed method for each API call. Validate each response with Zod.
+5. In `mock.ts`, give each client method a mock. The mock keeps data in memory.
+6. In `webhook.ts`, set the signature header and the event schema.
+7. Read the webhook secret from the environment. Add the variable to `.env.example` with a local value only.
+8. In `contract.test.ts`, give a valid webhook body.
+9. Write each call that changes data as an `IntegrationStep`. Send the step idempotency key to the external system.
+10. If a feature must get webhook events, add a subscription to the `webhooks` list in the manifest of that feature.
+11. Run `mise run test`. The shared contract suite must pass.
+12. Run `mise run lint`, `mise run typecheck` and `mise run build`.
+13. Open one PR for the integration.
 
 ## Diagram example
 
