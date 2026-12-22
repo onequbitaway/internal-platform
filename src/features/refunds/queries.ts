@@ -7,7 +7,8 @@ import { permissions } from "./permissions";
 import { refundDecisions, refundRequests } from "./schema";
 import { ENTITY_TYPE } from "./service";
 
-const approvalCount = sql<number>`(select count(*) from ${refundDecisions} where ${refundDecisions.refundId} = ${refundRequests.id} and ${refundDecisions.decision} = 'approve')::int`;
+// Write the table names in full. Drizzle drops the table name from a column in a select field.
+const approvalCount = sql<number>`(select count(*) from "refunds_decisions" d where d."refund_id" = "refunds_requests"."id" and d."decision" = 'approve')::int`;
 
 export async function listRefunds(actor: Actor, filter: { status?: "pending" } = {}) {
   requirePermission(actor, permissions.read);
