@@ -27,12 +27,19 @@ export function needsDiagram(files: readonly string[]): string[] {
   return files.filter((f) => !isTest(f) && ROUTING.some((r) => r.test(f)));
 }
 
+// Evidence in an HTML comment does not show on GitHub, so it does not count.
+const visible = (body: string) => body.replace(/<!--[\s\S]*?(-->|$)/g, "");
+
 export function hasScreenshot(body: string): boolean {
-  return /!\[[^\]]*\]\([^)\s]+\)|<img\s[^>]*src=/i.test(body);
+  return /!\[[^\]]*\]\(\s*<?[^\s)>]+>?(\s+["'(][^)]*)?\)|<img\s[^>]*src=/i.test(visible(body));
 }
 
 export function hasDiagram(body: string): boolean {
-  return /^\s*(```|~~~)\s*mermaid\b/im.test(body);
+  const fence = /^ {0,3}(`{3,}|~{3,})[ \t]*mermaid\b[^\n]*\n([\s\S]*?)^ {0,3}\1/gm;
+  for (const m of visible(body).matchAll(fence)) {
+    if (m[2]?.trim()) return true;
+  }
+  return false;
 }
 
 /** Return one message for each missing item of evidence. An empty list means that the PR passes. */

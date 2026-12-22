@@ -50,4 +50,15 @@ describe("PR evidence", () => {
     expect(hasDiagram("~~~mermaid\nflowchart LR\n~~~")).toBe(true);
     expect(hasScreenshot("[a link](https://example.com)")).toBe(false);
   });
+
+  test("evidence in an HTML comment or an empty diagram does not count", () => {
+    expect(hasScreenshot(`<!-- ${IMAGE} -->`)).toBe(false);
+    expect(hasDiagram(`<!--\n${DIAGRAM}\n-->`)).toBe(false);
+    expect(hasDiagram("```mermaid\n\n```")).toBe(false);
+  });
+
+  test("an image with a title and a four-backtick diagram count", () => {
+    expect(hasScreenshot('![Queue](https://example.com/q.png "The queue")')).toBe(true);
+    expect(hasDiagram("````mermaid\nflowchart LR\n  a --> b\n````")).toBe(true);
+  });
 });
