@@ -31,13 +31,17 @@ export async function createRefundAction(
   const values = Object.fromEntries(
     REFUND_FIELDS.map((f) => [f, String(formData.get(f) ?? "")]),
   ) as Record<string, string>;
+  const amountCents = parseDollars(values.amount ?? "");
+  if (Number.isNaN(amountCents)) {
+    return { error: "Enter the amount in dollars, for example 1,250.00.", values };
+  }
   let id: string;
   try {
     const row = await createRefundRequest(actor, {
       customerName: values.customerName ?? "",
       customerEmail: values.customerEmail ?? "",
       paymentReference: values.paymentReference ?? "",
-      amountCents: parseDollars(values.amount ?? ""),
+      amountCents,
       reason: values.reason ?? "",
     });
     id = row.id;
