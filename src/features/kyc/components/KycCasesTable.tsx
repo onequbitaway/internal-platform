@@ -59,7 +59,7 @@ const columns: ColumnDef<CaseRow, unknown>[] = [
     enableGlobalFilter: false,
     enableSorting: false,
     cell: ({ row }) => (
-      <span className="flex gap-1">
+      <span className="flex max-w-56 flex-wrap gap-1">
         {row.original.checks.map((r, i) => (
           <CheckBadge
             key={CHECKS[i]?.key ?? i}
