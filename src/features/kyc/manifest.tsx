@@ -5,6 +5,7 @@ import { KycQueuePage } from "./components/KycQueuePage";
 import { NewKycCasePage } from "./components/NewKycCasePage";
 import { mcpTools } from "./mcp";
 import { permissions } from "./permissions";
+import { countWaitingCases } from "./queries";
 import * as schema from "./schema";
 
 export const kycFeature = defineFeature({
@@ -12,7 +13,9 @@ export const kycFeature = defineFeature({
   name: "KYC review",
   description:
     "Review customer identity checks. 1 approver for low and medium risk, 2 approvers for high risk.",
-  nav: [{ label: "KYC review", href: "/apps/kyc", permission: permissions.read }],
+  nav: [
+    { label: "KYC review", href: "/apps/kyc", icon: "shield-check", permission: permissions.read },
+  ],
   permissions: Object.values(permissions),
   pages: [
     {
@@ -38,4 +41,5 @@ export const kycFeature = defineFeature({
   actions: { openCaseAction, decideCaseAction, addNoteAction },
   mcpTools,
   webhooks: [],
+  waitingCount: countWaitingCases,
 });

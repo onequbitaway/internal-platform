@@ -15,7 +15,7 @@ export function NoteForm({
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(addNoteAction, {});
   return (
-    <form key={state.done ?? 0} action={action} className="flex max-w-lg flex-col gap-2">
+    <form key={state.done ?? 0} action={action} className="flex flex-col gap-2">
       <input type="hidden" name="caseId" value={caseId} />
       <input type="hidden" name="intent" value={intent} />
       <Textarea
