@@ -6,7 +6,7 @@ export const auditFeature = defineFeature({
   id: "audit",
   name: "Audit log",
   description: "Read the append-only audit log for all apps. Admins only.",
-  nav: [{ label: "Audit log", href: "/apps/audit", permission: permissions.read }],
+  nav: [{ label: "Audit log", href: "/apps/audit", icon: "scroll", permission: permissions.read }],
   permissions: Object.values(permissions),
   pages: [
     {
