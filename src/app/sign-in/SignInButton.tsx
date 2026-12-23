@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/components/useHydrated";
 import { signInWithEntra } from "@/platform/auth/client";
 
 function MicrosoftLogo() {
@@ -15,8 +17,22 @@ function MicrosoftLogo() {
 }
 
 export function SignInButton() {
+  const hydrated = useHydrated();
+  const [pending, setPending] = useState(false);
   return (
-    <Button size="lg" className="h-10 w-full" onClick={() => signInWithEntra("/")}>
+    <Button
+      size="lg"
+      className="h-10 w-full"
+      disabled={!hydrated || pending}
+      onClick={async () => {
+        setPending(true);
+        try {
+          await signInWithEntra("/");
+        } catch {
+          setPending(false);
+        }
+      }}
+    >
       <MicrosoftLogo />
       Sign in with Microsoft Entra ID
     </Button>
