@@ -12,7 +12,7 @@ const STATUS: Record<CaseStatus, { label: string; tone: Tone }> = {
 const RISK: Record<RiskLevel, Tone> = {
   low: "neutral",
   medium: "warning",
-  high: "danger",
+  high: "warning",
 };
 
 const CHECK: Record<CheckResult, Tone> = {
