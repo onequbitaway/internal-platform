@@ -18,12 +18,9 @@ export function SignOutButton() {
       disabled={!hydrated || pending}
       onClick={async () => {
         setPending(true);
-        try {
-          await authClient.signOut();
-          router.push("/sign-in?signedOut=1");
-        } catch {
-          setPending(false);
-        }
+        const { error } = await authClient.signOut().catch((e: unknown) => ({ error: e }));
+        if (error) setPending(false);
+        else router.push("/sign-in?signedOut=1");
       }}
     >
       <LogOut />

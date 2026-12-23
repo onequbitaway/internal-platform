@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/components/useHydrated";
 import { signInWithEntra } from "@/platform/auth/client";
@@ -19,6 +19,12 @@ function MicrosoftLogo() {
 export function SignInButton() {
   const hydrated = useHydrated();
   const [pending, setPending] = useState(false);
+  useEffect(() => {
+    // The browser can restore this page from the back-forward cache after the redirect.
+    const reset = (e: PageTransitionEvent) => e.persisted && setPending(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   return (
     <Button
       size="lg"
