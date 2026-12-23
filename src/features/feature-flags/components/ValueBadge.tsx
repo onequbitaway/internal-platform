@@ -1,13 +1,13 @@
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { type FlagState, formatValue, stateBand } from "../policy";
 
-const VARIANT = { on: "default", rollout: "secondary", off: "outline" } as const;
+const TONE = { on: "success", rollout: "info", off: "neutral" } as const;
 
-export function ValueBadge({ value }: { value: FlagState }) {
+export function ValueBadge({ value, className }: { value: FlagState; className?: string }) {
   const band = stateBand(value);
   return (
-    <Badge variant={VARIANT[band]} data-state={band}>
+    <StatusBadge tone={TONE[band]} className={className} data-state={band}>
       {formatValue(value)}
-    </Badge>
+    </StatusBadge>
   );
 }

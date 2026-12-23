@@ -10,6 +10,7 @@ import { FlagsPage } from "./components/FlagsPage";
 import { NewFlagPage } from "./components/NewFlagPage";
 import { mcpTools } from "./mcp";
 import { permissions } from "./permissions";
+import { countWaitingChanges } from "./queries";
 import * as schema from "./schema";
 
 export const featureFlagsFeature = defineFeature({
@@ -17,7 +18,14 @@ export const featureFlagsFeature = defineFeature({
   name: "Feature flags",
   description:
     "Change feature flags for each environment. A production change needs approval from a different person.",
-  nav: [{ label: "Feature flags", href: "/apps/feature-flags", permission: permissions.read }],
+  nav: [
+    {
+      label: "Feature flags",
+      href: "/apps/feature-flags",
+      icon: "flag",
+      permission: permissions.read,
+    },
+  ],
   permissions: Object.values(permissions),
   pages: [
     {
@@ -43,4 +51,5 @@ export const featureFlagsFeature = defineFeature({
   actions: { createFlagAction, setValueAction, requestChangeAction, decideChangeAction },
   mcpTools,
   webhooks: [],
+  waitingCount: countWaitingChanges,
 });
