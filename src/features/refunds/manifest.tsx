@@ -5,6 +5,7 @@ import { RefundDetailPage } from "./components/RefundDetailPage";
 import { RefundsPage } from "./components/RefundsPage";
 import { mcpTools } from "./mcp";
 import { permissions } from "./permissions";
+import { countWaitingRefunds } from "./queries";
 import * as schema from "./schema";
 
 export const refundsFeature = defineFeature({
@@ -12,7 +13,7 @@ export const refundsFeature = defineFeature({
   name: "Refunds",
   description:
     "Request customer refunds and approve them. 1 approver below $5,000, 2 approvers at $5,000 and above.",
-  nav: [{ label: "Refunds", href: "/apps/refunds", permission: permissions.read }],
+  nav: [{ label: "Refunds", href: "/apps/refunds", icon: "receipt", permission: permissions.read }],
   permissions: Object.values(permissions),
   pages: [
     {
@@ -38,4 +39,5 @@ export const refundsFeature = defineFeature({
   actions: { createRefundAction, decideRefundAction },
   mcpTools,
   webhooks: [],
+  waitingCount: countWaitingRefunds,
 });
