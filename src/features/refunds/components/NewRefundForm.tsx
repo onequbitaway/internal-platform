@@ -57,6 +57,10 @@ export function NewRefundForm({ thresholdLabel }: { thresholdLabel: string }) {
         Reason
         <Textarea name="reason" defaultValue={state.values?.reason} required maxLength={2000} />
       </Label>
+      <Label className="flex flex-col items-start gap-1">
+        Internal note (optional)
+        <Textarea name="internalNote" defaultValue={state.values?.internalNote} maxLength={2000} />
+      </Label>
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}

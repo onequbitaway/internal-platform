@@ -12,7 +12,14 @@ export interface ActionState {
   values?: Record<string, string>;
 }
 
-const REFUND_FIELDS = ["customerName", "customerEmail", "paymentReference", "amount", "reason"];
+const REFUND_FIELDS = [
+  "customerName",
+  "customerEmail",
+  "paymentReference",
+  "amount",
+  "reason",
+  "internalNote",
+];
 
 function message(e: unknown): string {
   if (e && typeof e === "object" && "issues" in e && Array.isArray(e.issues)) {
@@ -43,6 +50,7 @@ export async function createRefundAction(
       paymentReference: values.paymentReference ?? "",
       amountCents,
       reason: values.reason ?? "",
+      internalNote: values.internalNote || undefined,
     });
     id = row.id;
   } catch (e) {
