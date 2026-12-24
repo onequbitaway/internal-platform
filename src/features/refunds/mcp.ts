@@ -24,6 +24,7 @@ export const mcpTools = [
         amountCents: r.amountCents,
         currency: r.currency,
         reason: r.reason,
+        internalNote: r.internalNote,
         requiredApprovals: r.requiredApprovals,
         requestedByName: r.requestedByName,
         createdAt: r.createdAt.toISOString(),

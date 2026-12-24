@@ -104,6 +104,15 @@ export async function RefundDetailPage({ actor, params }: PageContext) {
               value: <span className="whitespace-pre-wrap">{refund.reason}</span>,
               wide: true,
             },
+            ...(refund.internalNote
+              ? [
+                  {
+                    label: "Internal note",
+                    value: <span className="whitespace-pre-wrap">{refund.internalNote}</span>,
+                    wide: true,
+                  },
+                ]
+              : []),
           ]}
         />
       </Section>

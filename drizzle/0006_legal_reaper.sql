@@ -1,0 +1,1 @@
+ALTER TABLE "refunds_requests" ADD COLUMN "internal_note" text;

@@ -80,6 +80,14 @@ describe("refund policy", () => {
       reason: "Duplicate",
     };
     expect(createRefundInput.safeParse(ok).success).toBe(true);
+    expect(createRefundInput.safeParse({ ...ok, internalNote: "  Checked invoice  " })).toEqual({
+      success: true,
+      data: { ...ok, internalNote: "Checked invoice" },
+    });
+    expect(createRefundInput.safeParse({ ...ok, internalNote: "" }).success).toBe(true);
+    expect(createRefundInput.safeParse({ ...ok, internalNote: "x".repeat(2001) }).success).toBe(
+      false,
+    );
     expect(createRefundInput.safeParse({ ...ok, amountCents: 0 }).success).toBe(false);
     expect(createRefundInput.safeParse({ ...ok, amountCents: Number.NaN }).success).toBe(false);
     expect(createRefundInput.safeParse({ ...ok, customerEmail: "x" }).success).toBe(false);

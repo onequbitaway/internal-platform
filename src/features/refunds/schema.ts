@@ -12,6 +12,7 @@ export const refundRequests = pgTable(
     amountCents: integer("amount_cents").notNull(),
     currency: text("currency").notNull().default("USD"),
     reason: text("reason").notNull(),
+    internalNote: text("internal_note"),
     status: text("status", { enum: ["pending", "approved", "rejected", "cancelled"] })
       .notNull()
       .default("pending"),

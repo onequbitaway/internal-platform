@@ -17,6 +17,7 @@ export const createRefundInput = z.object({
   paymentReference: z.string().trim().min(1).max(100),
   amountCents: z.number().int().positive().max(100_000_000),
   reason: z.string().trim().min(1).max(2000),
+  internalNote: z.string().trim().max(2000).optional(),
 });
 export type CreateRefundInput = z.infer<typeof createRefundInput>;
 

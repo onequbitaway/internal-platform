@@ -19,13 +19,15 @@ export const ENTITY_TYPE = "refunds.request";
 // The server action (human) and the MCP tool (agent) both use this function. One permission check, one audit row.
 export async function createRefundRequest(actor: Actor, input: CreateRefundInput) {
   requirePermission(actor, permissions.create);
-  const data = createRefundInput.parse(input);
+  const { internalNote, ...data } = createRefundInput.parse(input);
+  const note = internalNote || null;
   const requiredApprovals = approvals.requiredApprovals(refundPolicy, data.amountCents);
   return withAudit(actor, async (tx, audit) => {
     const [row] = await tx
       .insert(refundRequests)
       .values({
         ...data,
+        internalNote: note,
         requiredApprovals,
         requestedBy: actor.id,
         requestedByName: actor.name,
@@ -37,7 +39,12 @@ export async function createRefundRequest(actor: Actor, input: CreateRefundInput
       action: "refunds.request.created",
       entityType: ENTITY_TYPE,
       entityId: row.id,
-      data: { ...data, requiredApprovals, status: row.status },
+      data: {
+        ...data,
+        ...(note ? { internalNote: note } : {}),
+        requiredApprovals,
+        status: row.status,
+      },
     });
     return row;
   });
